@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>きろくまくん v1</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#222;--sub:#666;--line:#dcdad3;--accent:#2f6f5e;--warn:#b5462f;--warnbg:#fdf0ec;--okbg:#eaf4ef;--info:#3d5a80;--infobg:#eef2f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+h1 small{font-size:13px;color:var(--sub);font-weight:normal;margin-left:6px}
+.lead{color:var(--sub);margin:0 0 16px;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px}
+label.ttl{display:block;font-weight:bold;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+textarea{width:100%;min-height:150px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
+input[type=text],select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;max-width:100%;background:#fff;color:var(--ink)}
+input[type=text]{width:100%}
+button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button:hover{background:var(--okbg)}
+button.primary{background:var(--accent);color:#fff;font-weight:bold}
+button.small{padding:2px 10px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.notice{padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.notice.warn{background:var(--warnbg);color:var(--warn)}
+.notice.ok{background:var(--okbg);color:var(--accent)}
+.notice.info{background:var(--infobg);color:var(--info)}
+.hidden{display:none}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+th{background:#f3f2ec;font-weight:bold;white-space:nowrap}
+td.lbl{white-space:nowrap;font-weight:bold}
+td.muted{color:var(--sub)}
+.conflict{border:2px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.conflict .msg{font-weight:bold;color:var(--warn);margin:0 0 6px}
+.conflict.done{border-color:var(--accent)}
+.conflict.done .msg{color:var(--accent)}
+.conflict .line3 div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.conflict .line3 b{display:inline-block;min-width:7em}
+.conflict .fix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:700px){.conflict .fix{grid-template-columns:1fr}}
+.conflict .state{font-size:13px;margin-top:6px}
+ul.checks{margin:0;padding-left:20px}
+ul.checks li{margin:2px 0}
+.raw{white-space:pre-wrap;background:#f3f2ec;padding:8px;border-radius:6px;font-size:13px;margin:4px 0}
+.stale textarea{opacity:.55}
+.small{font-size:13px;color:var(--sub)}
+details{margin-top:10px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<h1>きろくまくん v1<small>デモ版</small></h1>
+<p class="lead">保健室の来室記録をチェックして、専用システム用の記録文と保護者向けの文案を作ります。入力した内容は画面を閉じると消えます。外部への送信や保存はしません。<b>架空のデータで試してください。</b></p>
+
+<section>
+  <h2>① 貼り付け</h2>
+  <div class="grid2">
+    <div>
+      <label class="ttl" for="rec">記録を貼り付け（専用システムの項目）</label>
+      <textarea id="rec" placeholder="例）&#10;発生場所：教室&#10;部位：右ひざ&#10;手当：右ひざのすり傷を洗浄した"></textarea>
+    </div>
+    <div>
+      <label class="ttl" for="memo">聞き取りメモ</label>
+      <textarea id="memo" placeholder="例）本人によると「休み時間に廊下で転んだ」"></textarea>
+    </div>
+  </div>
+  <div class="btns">
+    <button data-demo="demo">デモを試す</button>
+    <button data-demo="lr">確認例：左右の食い違い</button>
+    <button data-demo="time">確認例：発生時刻と来室時刻</button>
+    <button id="btnClear">入力を消す</button>
+  </div>
+  <details>
+    <summary>読み取れる項目名（「項目名：値」の形で1行ずつ）</summary>
+    <div id="labelList"></div>
+  </details>
+  <div class="btns"><button class="primary" id="btnCheck">記録をチェック</button></div>
+  <div id="checkMsg"></div>
+</section>
+
+<section id="checkArea" class="hidden">
+  <h2>② 確認すること</h2>
+  <div id="conflicts"></div>
+  <ul id="checks" class="checks"></ul>
+
+  <h3>読み取れた項目</h3>
+  <p class="small">空いている項目は、必要なものだけ手入力できます。情報源も選べます。</p>
+  <div class="tablewrap"><table id="itemTable"></table></div>
+  <div id="unknownBox"></div>
+
+  <div class="btns"><button class="primary" id="btnGen">文案を作る</button></div>
+  <div id="genMsg"></div>
+</section>
+
+<section id="outArea" class="hidden">
+  <h2>③ 文案</h2>
+  <div id="staleMsg"></div>
+  <div class="grid2" id="outGrid">
+    <div>
+      <label class="ttl" for="outRec">専用システム用の記録文</label>
+      <textarea id="outRec"></textarea>
+      <div class="btns"><button data-copy="outRec">コピー</button></div>
+      <div id="copyMsg-outRec"></div>
+    </div>
+    <div>
+      <label class="ttl" for="outPar">保護者向け文案</label>
+      <textarea id="outPar"></textarea>
+      <div class="btns"><button data-copy="outPar">コピー</button></div>
+      <div id="copyMsg-outPar"></div>
+    </div>
+  </div>
+  <div id="outWarn"></div>
+  <p class="small">文案は自由に直せます。送る前に必ず内容を確かめてください。</p>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 架空のデモデータ ---------- */
+const DEMOS = {
+  demo: {
+    rec: '発生場所：教室\n部位：右ひざ\n手当：右ひざのすり傷を洗浄した',
+    memo: '本人によると「休み時間に廊下で転んだ」'
+  },
+  lr: {
+    rec: '発生時間帯：昼休み\n発生場所：校庭\n部位：右ひざ\n手当：すり傷を水で洗い、絆創膏を貼った',
+    memo: '本人によると、昼休みに校庭で転んで左ひざをすりむいた。'
+  },
+  time: {
+    rec: '来室時刻：11:50\n発生校時：3校時\n授業：体育\n発生場所：体育館\n部位：左足首',
+    memo: '本人によると、4校時の体育の授業中に体育館で左足首をひねった。'
+  }
+};
+
+/* ---------- 項目の定義 ---------- */
+const FIELDS = [
+  {key:'arrival',      label:'来室時刻',         labels:['来室時刻','来室時間'], compare:false},
+  {key:'arrivalPlace', label:'来室時にいた場所', labels:['来室場所'], compare:false},
+  {key:'period',  label:'発生した時間帯', labels:['発生時刻','発生時間','発生校時','発生時間帯','校時','時間帯'], compare:true,
+    ask:'本人や担任に、けがが起きた時間帯を確認してください。'},
+  {key:'subject', label:'授業', labels:['授業','教科'], compare:true,
+    ask:'時間割や担任に、そのときの授業を確認してください。'},
+  {key:'place',   label:'発生場所', labels:['発生場所','場所','けがをした場所'], compare:true,
+    ask:'担任や近くにいた人に、けがが起きた場所を確認してください。'},
+  {key:'part',    label:'部位', labels:['部位','けがの部位'], compare:true,
+    ask:'本人と一緒に傷をもう一度見て、部位と左右を確認してください。'},
+  {key:'situation',   label:'状況', labels:['状況','経緯','様子'], compare:false},
+  {key:'injury',      label:'けがの種類', labels:['けがの種類','傷','症状'], compare:false},
+  {key:'treatment',   label:'実施した手当', labels:['手当','手当て','処置'], compare:false},
+  {key:'observation', label:'観察結果', labels:['観察','観察結果'], compare:false},
+  {key:'homeNote',    label:'家庭への連絡・お願い', labels:['家庭への連絡','家庭へのお願い','連絡事項','保護者への連絡'], compare:false},
+];
+const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
+
+const SOURCES = {rec:'選択欄から転記', memo:'本人などからの聞き取り', confirmed:'確認済み', none:'未指定', unconfirmed:'未確認'};
+
+/* ---------- 対応表（表記ゆれ） ---------- */
+const PLACES = ['体育館','教室','廊下','階段','校庭','運動場','グラウンド','トイレ','図書室','音楽室','理科室','図工室','家庭科室','プール','中庭','昇降口','保健室'];
+const PLACE_NORM = {'運動場':'校庭','グラウンド':'校庭'};
+const PARTS = ['足首','手首','ひざ','膝','ひじ','肘','すね','おでこ','額','あご','鼻','頭','指','腕','手','足','顔','目','口','背中','腰'];
+const PART_NORM = {'膝':'ひざ','肘':'ひじ','おでこ':'額'};
+const SIDED = ['足首','手首','ひざ','ひじ','すね','腕','手','足','目'];
+const SUBJECTS = ['体育','算数','数学','国語','理科','社会','音楽','図工','美術','家庭科','英語','外国語','生活','総合'];
+const INJURIES = ['すり傷','擦り傷','切り傷','打撲','ねんざ','捻挫','鼻血','やけど','虫刺され','たんこぶ'];
+const INJ_NORM = {'擦り傷':'すり傷','捻挫':'ねんざ'};
+const INJ_DEKITA = ['すり傷','切り傷','たんこぶ','やけど','虫刺され']; // 「〜ができました」と言える種類
+
+const ACTIONS = {
+  '転倒':     {re:/転んだ|転んで|転倒|こけた|こけて/, rec:()=>'転倒', te:()=>'転び', masu:()=>'転びました'},
+  'ひねった': {re:/ひねった|ひねって|捻った|捻って/, rec:p=>`${p?p+'を':''}ひねった`, te:p=>`${p?p+'を':''}ひねり`, masu:p=>`${p?p+'を':''}ひねりました`},
+  'ぶつけた': {re:/ぶつけた|ぶつけて|ぶつかった|ぶつかって/, rec:p=>`${p?p+'を':''}ぶつけた`, te:p=>`${p?p+'を':''}ぶつけ`, masu:p=>`${p?p+'を':''}ぶつけました`},
+};
+const TREATS = [
+  {re:/洗浄|洗っ|洗い/, te:inj => (['すり傷','切り傷'].includes(inj) ? '傷口を' : '') + '洗浄し'},
+  {re:/消毒/, te:()=>'消毒し'},
+  {re:/冷却|冷やし|冷やす|アイシング/, te:()=>'冷やし'},
+  {re:/絆創膏|ばんそうこう/, te:()=>'絆創膏を貼り'},
+  {re:/湿布/, te:()=>'湿布を貼り'},
+  {re:/ガーゼ/, te:()=>'ガーゼを当て'},
+  {re:/包帯/, te:()=>'包帯を巻き'},
+  {re:/安静|休養|ベッドで休/, te:()=>'しばらく休み'},
+];
+const NEGATIVE = /しなかった|しない|せず|していない|なし|無し|不要|未実施|行わ/;
+
+const PLACE_RE = new RegExp('(' + PLACES.filter(p => p !== '保健室').join('|') + ')(で|にて)');
+const PLACE_ANY = new RegExp('(' + PLACES.join('|') + ')');
+const PART_RE = new RegExp('(右|左)?(' + PARTS.join('|') + ')');
+const SUBJ_RE = new RegExp('(' + SUBJECTS.join('|') + ')(の授業|の時間|中|で)');
+const SUBJ_ANY = new RegExp('(' + SUBJECTS.join('|') + ')');
+const INJ_RE = new RegExp('(' + INJURIES.join('|') + ')');
+const LABEL_RE = /^[［\[【]?\s*([^:：\]】］]{1,15}?)\s*[\]】］]?\s*[:：]\s*(.*)$/;
+
+const toHalf = s => String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+const KAN = {'一':'1','二':'2','三':'3','四':'4','五':'5','六':'6','七':'7'};
+function periodToken(v){
+  v = toHalf(v);
+  const a = v.match(/(昼休み|中休み|休み時間|放課後|給食|朝の会|帰りの会|登校中|下校中)/);
+  if (a) return a[1];
+  const b = v.match(/([1-7一二三四五六七])\s*(校時|時間目|限)/);
+  if (b) return (KAN[b[1]] || b[1]) + '校時';
+  return null;
+}
+const NORM = {
+  period: v => periodToken(v),
+  subject: v => { const m = v.match(SUBJ_ANY); return m ? m[1] : null; },
+  place: v => { const m = v.match(PLACE_ANY); return m ? (PLACE_NORM[m[1]] || m[1]) : null; },
+  part: v => { const m = toHalf(v).match(PART_RE); return m ? {side:m[1] || '', base:PART_NORM[m[2]] || m[2]} : null; },
+};
+const endDot = s => { s = String(s).trim().replace(/[.．]$/, ''); return /[。！？]$/.test(s) ? s : s + '。'; };
+
+/* ---------- 読み取り ---------- */
+function findField(label){
+  label = label.replace(/\s/g, '');
+  return FIELDS.find(f => f.labels.includes(label));
+}
+function parse(text, who){
+  const values = {}, unknown = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(LABEL_RE);
+    if (m) {
+      const f = findField(m[1]);
+      if (f) { if (m[2].trim()) values[f.key] = m[2].trim(); continue; }
+    }
+    if (who === 'memo' && extractFree(line, values)) continue;
+    unknown.push(line);
+  }
+  return {values, unknown};
+}
+// 聞き取りメモの文章から、対応表で意味が決まる言葉だけを拾う
+function extractFree(line, out){
+  const t = toHalf(line);
+  let hit = false;
+  const set = (k, v) => { if (!v) return; hit = true; if (out[k] === undefined) out[k] = v; };
+  set('period', periodToken(t));
+  const s = t.match(SUBJ_RE); set('subject', s && s[1]);
+  const p = t.match(PLACE_RE); set('place', p && (PLACE_NORM[p[1]] || p[1]));
+  const b = t.match(PART_RE); set('part', b && ((b[1] || '') + (PART_NORM[b[2]] || b[2])));
+  for (const [k, a] of Object.entries(ACTIONS)) { if (a.re.test(t)) { set('situation', k); break; } }
+  return hit;
+}
+
+/* ---------- 状態 ---------- */
+const state = {checked:false, inputChanged:false, generated:false, fields:{}, conflicts:[], checks:[], unknown:{rec:[], memo:[]}};
+
+function runCheck(){
+  const recT = $('#rec').value, memoT = $('#memo').value;
+  $('#outArea').classList.add('hidden');
+  state.generated = false;
+  $('#genMsg').innerHTML = '';
+  if (!recT.trim() && !memoT.trim()) {
+    $('#checkMsg').innerHTML = '<div class="notice warn">記録と聞き取りメモが空です。貼り付けるか［デモを試す］を押してください。</div>';
+    $('#checkArea').classList.add('hidden');
+    state.checked = false;
+    return;
+  }
+  $('#checkMsg').innerHTML = '';
+  const r = parse(recT, 'rec'), m = parse(memoT, 'memo');
+  state.fields = {}; state.conflicts = []; state.checks = [];
+  state.unknown = {rec:r.unknown, memo:m.unknown};
+
+  for (const f of FIELDS) {
+    const rec = r.values[f.key] || '', memo = m.values[f.key] || '';
+    const st = {rec, memo, value:'', source:'', by:''};
+    state.fields[f.key] = st;
+    if (rec && memo && f.compare) {
+      const a = NORM[f.key](rec), b = NORM[f.key](memo);
+      if (a && b) {
+        if (f.key === 'part') {
+          if (a.base !== b.base) addConflict(f, rec, memo, `部位が『${rec}』と『${memo}』で食い違っています`, '');
+          else if (a.side && b.side && a.side !== b.side) addConflict(f, rec, memo, `部位の左右が『${rec}』と『${memo}』で食い違っています`, a.base);
+          else {
+            const useMemo = !a.side && b.side;
+            st.value = useMemo ? memo : rec; st.source = useMemo ? 'memo' : 'rec';
+            if (!a.side || !b.side) state.checks.push({t:'warn', s:`部位の左右が片方にしか書かれていません（記録「${rec}」／聞き取り「${memo}」）。`});
+          }
+        } else if (a !== b) {
+          addConflict(f, rec, memo, `${f.label}が『${rec}』と『${memo}』で食い違っています`, '');
+        } else { st.value = rec; st.source = 'rec'; }
+      } else {
+        st.value = rec; st.source = 'rec';
+        if (rec !== memo) state.checks.push({t:'warn', s:`${f.label}は書き方が違うため、自動では照合していません（記録「${rec}」／聞き取り「${memo}」）。見比べてください。`});
+      }
+    } else if (rec && memo) {
+      st.value = rec; st.source = 'rec';
+      if (rec !== memo) state.checks.push({t:'warn', s:`${f.label}が記録と聞き取りの両方にあります。自動では照合していないので、内容を見比べてください。`});
+    } else if (rec) { st.value = rec; st.source = 'rec'; }
+    else if (memo) { st.value = memo; st.source = 'memo'; }
+  }
+  // けがの種類が無ければ、手当の記載から拾う
+  const fs = state.fields;
+  if (!fs.injury.value && fs.treatment.value) {
+    const mm = fs.treatment.value.match(INJ_RE);
+    if (mm) { fs.injury.value = INJ_NORM[mm[1]] || mm[1]; fs.injury.source = fs.treatment.source; fs.injury.note = '手当の記載から'; }
+  }
+  // そのほかの確認
+  if (!fs.treatment.value) state.checks.push({t:'warn', s:'手当の記載がありません。文案には手当を書きません。必要なら下の表に入力してください。'});
+  if (!fs.part.value && !state.conflicts.some(c => c.key === 'part')) state.checks.push({t:'warn', s:'部位が読み取れませんでした。'});
+  else if (fs.part.value) { const p = NORM.part(fs.part.value); if (p && !p.side && SIDED.includes(p.base)) state.checks.push({t:'warn', s:`部位「${fs.part.value}」に左右が書かれていません。`}); }
+  if (!fs.situation.value) state.checks.push({t:'warn', s:'けがの状況（転んだ・ぶつけた など）が読み取れませんでした。'});
+  if (!fs.place.value && !state.conflicts.some(c => c.key === 'place')) state.checks.push({t:'warn', s:'発生場所が読み取れませんでした。'});
+  if (fs.arrival.value) state.checks.push({t:'info', s:`来室時刻（${fs.arrival.value}）は「けがが起きた時間帯」とは別の項目として扱い、照合していません。`});
+  if (fs.arrivalPlace.value) state.checks.push({t:'info', s:'来室場所は「発生場所」とは別の項目として扱い、照合していません。'});
+  if (r.unknown.length || m.unknown.length) state.checks.push({t:'warn', s:'読み取れなかった行があります（表の下に原文を表示）。必要な項目だけ表に手入力してください。'});
+
+  state.checked = true; state.inputChanged = false;
+  renderCheck();
+  $('#checkArea').classList.remove('hidden');
+  $('#checkArea').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function addConflict(f, rec, memo, msg, fallback){
+  state.conflicts.push({key:f.key, label:f.label, rec, memo, msg, ask:f.ask, fallback, value:'', by:'', unconfirmed:false});
+  state.fields[f.key].source = 'conflict';
+}
+const isResolved = c => c.unconfirmed || (c.value.trim() && c.by.trim());
+
+/* ---------- 画面表示 ---------- */
+function renderCheck(){
+  // 食い違い
+  const box = $('#conflicts');
+  box.innerHTML = state.conflicts.length ? '' : '<div class="notice ok">記録と聞き取りの食い違いは見つかりませんでした。</div>';
+  state.conflicts.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'conflict';
+    d.innerHTML = `
+      <p class="msg">⚠ ${esc(c.msg)}</p>
+      <div class="line3">
+        <div><b>記録</b>${esc(c.rec)}</div>
+        <div><b>聞き取り</b>${esc(c.memo)}</div>
+        <div><b>確認すること</b>${esc(c.ask)}</div>
+      </div>
+      <div class="fix">
+        <div><label class="small">正しい${esc(c.label)}</label>
+          <input type="text" data-cv="${i}" value="${esc(c.value)}">
+          <div class="btns"><button class="small" data-pick="${i}" data-v="${esc(c.rec)}">『${esc(c.rec)}』にする</button><button class="small" data-pick="${i}" data-v="${esc(c.memo)}">『${esc(c.memo)}』にする</button></div>
+        </div>
+        <div><label class="small">確認した相手（確認元）</label>
+          <input type="text" data-cb="${i}" value="${esc(c.by)}" placeholder="例：担任">
+        </div>
+      </div>
+      <label class="small" style="display:block;margin-top:6px"><input type="checkbox" data-cu="${i}" ${c.unconfirmed ? 'checked' : ''}> 未確認のまま進める（文案では断定しません）</label>
+      <div class="state" data-cs="${i}"></div>`;
+    box.appendChild(d);
+    updateConflictView(i);
+  });
+  // そのほかの確認
+  $('#checks').innerHTML = state.checks.map(c => `<li class="${c.t === 'info' ? '' : ''}" style="color:var(--${c.t === 'info' ? 'info' : 'warn'})">${esc(c.s)}</li>`).join('');
+  // 項目表
+  const rows = FIELDS.map(f => {
+    const st = state.fields[f.key];
+    const isC = st.source === 'conflict';
+    const valCell = isC
+      ? '<span class="small">上の「確認すること」で決めてください</span>'
+      : `<input type="text" data-fv="${f.key}" value="${esc(st.value)}">${st.note ? `<div class="small">${esc(st.note)}</div>` : ''}`;
+    const srcCell = isC ? '<span class="small">—</span>'
+      : `<select data-fs="${f.key}"><option value="">（空）</option>${['rec','memo','confirmed','none'].map(k => `<option value="${k}" ${st.source === k ? 'selected' : ''}>${SOURCES[k]}</option>`).join('')}</select>`;
+    return `<tr><td class="lbl">${esc(f.label)}</td><td class="${st.rec ? '' : 'muted'}">${esc(st.rec || '—')}</td><td class="${st.memo ? '' : 'muted'}">${esc(st.memo || '—')}</td><td>${valCell}</td><td>${srcCell}</td></tr>`;
+  }).join('');
+  $('#itemTable').innerHTML = `<tr><th>項目</th><th>記録</th><th>聞き取り</th><th>文案に使う値</th><th>情報源</th></tr>${rows}`;
+  // 読み取れなかった行
+  const u = state.unknown;
+  let h = '';
+  if (u.rec.length) h += `<h3>記録の中で読み取れなかった行</h3><div class="raw">${esc(u.rec.join('\n'))}</div>`;
+  if (u.memo.length) h += `<h3>聞き取りメモの中で読み取れなかった行</h3><div class="raw">${esc(u.memo.join('\n'))}</div>`;
+  $('#unknownBox').innerHTML = h;
+}
+function updateConflictView(i){
+  const c = state.conflicts[i];
+  const card = document.querySelector(`[data-cs="${i}"]`).closest('.conflict');
+  card.querySelector(`[data-cv="${i}"]`).disabled = c.unconfirmed;
+  card.querySelector(`[data-cb="${i}"]`).disabled = c.unconfirmed;
+  card.querySelectorAll(`[data-pick="${i}"]`).forEach(b => b.disabled = c.unconfirmed);
+  card.classList.toggle('done', !!isResolved(c));
+  const s = card.querySelector(`[data-cs="${i}"]`);
+  if (c.unconfirmed) s.innerHTML = '<span style="color:var(--accent)">✓ 未確認として進めます。記録文には「確認中」と残し、保護者向け文案では断定しません。</span>';
+  else if (isResolved(c)) s.innerHTML = `<span style="color:var(--accent)">✓ 「${esc(c.value)}」（${esc(c.by)}に確認済み）として進めます。</span>`;
+  else if (c.value.trim()) s.innerHTML = '<span style="color:var(--warn)">確認した相手も入力してください。</span>';
+  else s.innerHTML = '<span style="color:var(--warn)">まだ決まっていません。正しい値と確認した相手を入力するか、「未確認のまま進める」を選んでください。</span>';
+}
+
+/* ---------- 文案づくり ---------- */
+function generate(){
+  const msg = $('#genMsg');
+  if (!$('#rec').value.trim() && !$('#memo').value.trim()) { msg.innerHTML = '<div class="notice warn">入力が空なので、文案は作りません。</div>'; return; }
+  if (!state.checked || state.inputChanged) { msg.innerHTML = '<div class="notice warn">入力が変わっています。先に［記録をチェック］を押してください。</div>'; return; }
+  const open = state.conflicts.filter(c => !isResolved(c));
+  if (open.length) { msg.innerHTML = `<div class="notice warn">決まっていない確認事項が${open.length}件あります：${open.map(c => esc(c.label)).join('、')}。上の欄で値と確認元を入力するか、「未確認のまま進める」を選んでください。</div>`; return; }
+
+  const F = state.fields;
+  for (const c of state.conflicts) {
+    const st = F[c.key];
+    if (c.unconfirmed) { st.value = c.fallback; st.source = 'unconfirmed'; st.by = ''; }
+    else { st.value = c.value.trim(); st.source = 'confirmed'; st.by = c.by.trim(); }
+  }
+  const val = k => (F[k].value || '').trim();
+  const has = FIELDS.some(f => val(f.key));
+  if (!has) { msg.innerHTML = '<div class="notice warn">文案に使える項目がありません。表に入力してください。</div>'; return; }
+  msg.innerHTML = '';
+
+  const period = val('period'), subject = val('subject'), place = val('place'), part = val('part');
+  const injury = val('injury'), treat = val('treatment'), sit = val('situation');
+  const act = ACTIONS[sit];
+  const when = period ? (subject ? `${period}の${subject}中に` : `${period}に`) : (subject ? `${subject}の授業中に` : '');
+  const where = place ? `${place}で` : '';
+  const anyConfirmed = ['period','subject','place','part'].some(k => F[k].source === 'confirmed');
+  const fromMemo = F.situation.source === 'memo';
+  const recPrefix = (fromMemo && !anyConfirmed) ? '本人によると、' : '';
+  const parPrefix = (fromMemo && !anyConfirmed) ? '本人の話によると、' : '';
+  const unconf = state.conflicts.filter(c => c.unconfirmed);
+  const partUnconf = F.part.source === 'unconfirmed';
+
+  /* 専用システム用の記録文 */
+  const R = [];
+  if (val('arrival')) R.push(`来室時刻 ${val('arrival')}。`);
+  if (val('arrivalPlace')) R.push(`来室場所：${val('arrivalPlace')}。`);
+  if (act) R.push(`${recPrefix}${when}${where}${act.rec(part)}。`);
+  else if (sit) R.push(`${recPrefix}${when}${where ? where + '、' : ''}${endDot(sit)}`);
+  else if (when || where) R.push(`${[period, subject, place].filter(Boolean).join('・')}で発生（状況は未記載）。`);
+  for (const c of state.conflicts) {
+    if (c.unconfirmed) R.push(`${c.label}は確認中（記録「${c.rec}」／本人「${c.memo}」）。`);
+    else R.push(`${c.label}は${F[c.key].by}に確認済み。`);
+  }
+  for (const k of ['period','subject','place','part']) {
+    if (F[k].source === 'none' && val(k)) R.push(`（${FIELD[k].label}は情報源未指定）`);
+  }
+  const actUsesPart = act && sit !== '転倒';
+  if (part && !partUnconf && !actUsesPart && !treat.includes(part)) R.push(`部位：${part}。`);
+  if (injury && !treat.includes(injury)) R.push(`けがの種類：${injury}。`);
+  R.push(treat ? endDot(treat) : '手当の記載なし。');
+  if (val('observation')) R.push(`観察：${endDot(val('observation'))}`);
+  if (val('homeNote')) R.push(`家庭への連絡：${endDot(val('homeNote'))}`);
+  const recText = R.join('');
+
+  /* 保護者向け文案 */
+  const P = [];
+  const head = `${parPrefix}本日、${when}${where}`;
+  const dekita = injury && INJ_DEKITA.includes(injury);
+  if (act) {
+    if (dekita && part && sit === '転倒') P.push(`${head}${act.te(part)}、${part}に${injury}ができました。`);
+    else if (dekita && part) P.push(`${head}${act.te(part)}、${injury}ができました。`);
+    else P.push(`${head}${act.masu(part)}。`);
+  } else if (sit) {
+    P.push(`${head}次のようなことがありました：「${sit.replace(/[。.]$/, '')}」。`);
+  } else if (dekita && part) {
+    P.push(`本日、${when}${where}${part}に${injury}ができたため、保健室に来室しました。`);
+  } else {
+    P.push('本日、保健室に来室しました。');
+  }
+  if (treat) {
+    if (NEGATIVE.test(treat)) P.push(`保健室での対応は次のとおりです：「${treat.replace(/[。.]$/, '')}」。`);
+    else {
+      const hits = TREATS.map(t => ({i: treat.search(t.re), t})).filter(x => x.i >= 0).sort((a, b) => a.i - b.i).map(x => x.t.te(injury));
+      if (hits.length) P.push(`保健室で${hits.join('、')}ました。`);
+      else P.push(`保健室での対応は次のとおりです：「${treat.replace(/[。.]$/, '')}」。`);
+    }
+  }
+  if (unconf.length) {
+    const names = unconf.map(c => c.key === 'place' ? 'けがをした場所' : c.key === 'period' ? 'けがをした時間帯' : c.key === 'part' ? (c.fallback ? '部位の左右' : 'けがをした部位') : c.label);
+    P.push(`${names.join('・')}については、現在確認しております。`);
+  }
+  if (val('homeNote')) P.push(endDot(val('homeNote')));
+  const parText = P.join('');
+
+  $('#outRec').value = recText;
+  $('#outPar').value = parText;
+  ['outRec','outPar'].forEach(id => $('#copyMsg-' + id).innerHTML = '');
+
+  // 念のための点検：未確認の値が保護者向け文案に入っていないか
+  const leaks = [];
+  for (const c of unconf) for (const v of [c.rec, c.memo]) if (v && parText.includes(v)) leaks.push(v);
+  $('#outWarn').innerHTML = leaks.length ? `<div class="notice warn">保護者向け文案に、未確認の「${esc([...new Set(leaks)].join('」「'))}」が含まれています。確認して直してください。</div>` : '';
+
+  state.generated = true;
+  setStale(false);
+  $('#outArea').classList.remove('hidden');
+  $('#outArea').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function setStale(on, text){
+  $('#outGrid').classList.toggle('stale', on);
+  $('#staleMsg').innerHTML = on ? `<div class="notice warn">${text}</div>` : '';
+}
+
+/* ---------- コピー ---------- */
+async function copyOut(id){
+  const ta = document.getElementById(id), box = $('#copyMsg-' + id);
+  const ok = () => box.innerHTML = '<div class="notice ok">コピーしました。</div>';
+  const ng = () => { ta.focus(); ta.select(); box.innerHTML = '<div class="notice warn">コピーできませんでした。文面を選択したので、⌘＋C（Windows は Ctrl＋C）でコピーしてください。</div>'; };
+  try {
+    if (!navigator.clipboard) throw new Error('no clipboard');
+    await navigator.clipboard.writeText(ta.value);
+    ok();
+  } catch (e) {
+    ta.focus(); ta.select();
+    let done = false;
+    try { done = document.execCommand('copy'); } catch (_) {}
+    done ? ok() : ng();
+  }
+}
+
+/* ---------- 操作のつなぎこみ ---------- */
+$('#labelList').innerHTML = FIELDS.map(f => `・${esc(f.label)}：${f.labels.map(esc).join('／')}`).join('<br>');
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+  const d = DEMOS[b.dataset.demo];
+  $('#rec').value = d.rec; $('#memo').value = d.memo;
+  onInputChange();
+  runCheck();
+}));
+$('#btnClear').addEventListener('click', () => {
+  $('#rec').value = ''; $('#memo').value = '';
+  state.checked = false; state.generated = false;
+  ['#checkArea', '#outArea'].forEach(s => $(s).classList.add('hidden'));
+  $('#checkMsg').innerHTML = '';
+});
+$('#btnCheck').addEventListener('click', runCheck);
+$('#btnGen').addEventListener('click', generate);
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyOut(b.dataset.copy)));
+
+function onInputChange(){
+  if (state.checked) {
+    state.inputChanged = true;
+    $('#checkMsg').innerHTML = '<div class="notice warn">入力が変わりました。もう一度［記録をチェック］を押してください。</div>';
+  }
+  if (state.generated) setStale(true, '入力が変わりました。この文案は古い内容です。［記録をチェック］→［文案を作る］をやり直してください。');
+}
+$('#rec').addEventListener('input', onInputChange);
+$('#memo').addEventListener('input', onInputChange);
+
+function onCheckEdit(){
+  if (state.generated) setStale(true, '確認内容が変わりました。［文案を作る］をもう一度押してください。');
+}
+$('#checkArea').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.cv !== undefined) { state.conflicts[t.dataset.cv].value = t.value; updateConflictView(+t.dataset.cv); }
+  else if (t.dataset.cb !== undefined) { state.conflicts[t.dataset.cb].by = t.value; updateConflictView(+t.dataset.cb); }
+  else if (t.dataset.fv !== undefined) {
+    const st = state.fields[t.dataset.fv]; st.value = t.value;
+    if (t.value && !st.source) { st.source = 'none'; const sel = document.querySelector(`[data-fs="${t.dataset.fv}"]`); if (sel) sel.value = 'none'; }
+  }
+  else return;
+  onCheckEdit();
+});
+$('#checkArea').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.cu !== undefined) { state.conflicts[t.dataset.cu].unconfirmed = t.checked; updateConflictView(+t.dataset.cu); }
+  else if (t.dataset.fs !== undefined) state.fields[t.dataset.fs].source = t.value;
+  else return;
+  onCheckEdit();
+});
+$('#checkArea').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  const i = +b.dataset.pick;
+  state.conflicts[i].value = b.dataset.v;
+  document.querySelector(`[data-cv="${i}"]`).value = b.dataset.v;
+  updateConflictView(i);
+  onCheckEdit();
+});
+</script>
+</body>
+</html>
