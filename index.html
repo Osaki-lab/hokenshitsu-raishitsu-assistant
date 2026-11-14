@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>きろくまくん v2</title>
+<title>きろくまくん v3</title>
 <style>
 :root{--bg:#f7f6f2;--card:#fff;--ink:#222;--sub:#666;--line:#dcdad3;--accent:#2f6f5e;--accentbg:#eaf4ef;--warn:#b5462f;--warnbg:#fdf0ec;--info:#3d5a80;--infobg:#eef2f8;--chip:#f3f2ec}
 *{box-sizing:border-box}
@@ -13,10 +13,9 @@ h1{font-size:22px;margin:8px 0 2px}
 h1 small{font-size:13px;color:var(--sub);font-weight:normal;margin-left:6px}
 .lead{color:var(--sub);margin:0 0 14px;font-size:13px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-h2{font-size:17px;margin:0 0 10px}
-h3{font-size:15px;margin:14px 0 6px}
-textarea{width:100%;min-height:120px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
-input[type=text]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--ink)}
+h2{font-size:17px;margin:0 0 6px}
+.hint{font-size:13px;color:var(--sub);margin:0 0 8px}
+textarea{width:100%;min-height:130px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
 button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
 button:hover{background:var(--accentbg)}
 button.primary{background:var(--accent);color:#fff;font-weight:bold}
@@ -28,120 +27,87 @@ button.danger{border-color:var(--warn);color:var(--warn)}
 .notice.ok{background:var(--accentbg);color:var(--accent)}
 .notice.info{background:var(--infobg);color:var(--info)}
 .hidden{display:none}
-.small{font-size:13px;color:var(--sub)}
-/* 来室中の一覧 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
 .visits{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.visit{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:20px;padding:6px 14px}
+.visit{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:20px;padding:4px 14px}
 .visit.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
-.visit.done{text-decoration:line-through;opacity:.6}
-.visit.cur.done{opacity:1}
-.namebar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:12px}
-@media(max-width:600px){.namebar{grid-template-columns:1fr}}
-/* メモのボタン */
-.field{border-top:1px solid var(--line);padding:10px 0}
-.fhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px}
-.fhead b{font-size:15px}
-.dr{font-size:13px;color:var(--sub)}
-.badge{font-size:12px;padding:1px 8px;border-radius:10px}
-.badge.c{background:var(--warnbg);color:var(--warn)}
-.badge.a{background:var(--infobg);color:var(--info)}
-.badge.t{background:var(--chip);color:var(--sub)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.chip.d{outline:2px dashed var(--info);outline-offset:1px}
-.obsrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
-.obsrow .nm{display:inline-block;min-width:3.5em;font-weight:bold}
-.legend{font-size:12px;color:var(--sub)}
-.legend span{outline:2px dashed var(--info);outline-offset:1px;border-radius:10px;padding:0 6px;margin:0 4px}
-/* 確認 */
-.conflict{border:2px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px}
-.conflict .msg{font-weight:bold;color:var(--warn);margin:0 0 6px}
+.conflict{border:2px solid var(--warn);border-radius:8px;padding:8px 12px;margin:8px 0}
 .conflict.done{border-color:var(--accent)}
+.conflict .msg{font-weight:bold;color:var(--warn);margin:0 0 4px}
 .conflict.done .msg{color:var(--accent)}
-.line3 div{padding:2px 0;border-bottom:1px dashed var(--line)}
-.line3 b{display:inline-block;min-width:7em}
-.state{font-size:13px;margin-top:6px}
-ul.checks{margin:6px 0 0;padding-left:20px}
-ul.checks li{margin:2px 0}
-.raw{white-space:pre-wrap;background:var(--chip);padding:8px;border-radius:6px;font-size:13px;margin:4px 0}
-.out textarea{min-height:150px}
-.out.stale textarea{opacity:.55}
-.outgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:760px){.outgrid{grid-template-columns:1fr}}
-.out label.ttl{display:block;font-weight:bold;margin:8px 0 4px}
+.stale textarea{opacity:.55}
+.step{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:13px;margin-right:6px}
 </style>
 </head>
 <body>
 <main>
-<h1>きろくまくん v2<small>デモ版・けがの来室</small></h1>
-<p class="lead">専用システムの下書きを読み込み、聞き取りながらボタンでメモして、保護者向けの文章と記録文を作ります。入力した内容は画面を閉じると消えます。外部への送信や保存はしません。<b>架空のデータで試してください。</b></p>
+<h1>きろくまくん v3<small>デモ版・けがの来室</small></h1>
+<p class="lead">専用システムの下書きと、養護教諭の短いメモから、Gemini に頼む文を作ります。Gemini の返事をチェックして、保護者向けメールを仕上げます。このページ自体は外部に送信・保存しません。<b>架空のデータで試してください。</b></p>
 
 <section>
-  <h2>来室中の一覧</h2>
   <div class="visits" id="visits"></div>
-  <div class="namebar">
-    <label for="vname" class="small">この人の呼び名（実名は入れない）</label>
-    <input type="text" id="vname" placeholder="例：2年A">
-    <div class="btns" style="margin:0">
-      <button class="small" id="btnDone">完了にする</button>
-      <button class="small danger" id="btnDel">一覧から消す</button>
-    </div>
-  </div>
+  <p class="hint" style="margin-top:6px">何人も来室したときは［＋ 来室を追加］で切り替えます。画面を閉じると内容は消えます。</p>
 </section>
 
 <section>
-  <h2>① 下書きを貼り付け</h2>
-  <textarea id="draft" placeholder="専用システムの下書き（保護者向けメール）を、まるごと貼り付けてください"></textarea>
+  <div class="grid2">
+    <div>
+      <h2><span class="step">1</span>下書きを貼り付け</h2>
+      <p class="hint">専用システムが作った下書きメールを、まるごと貼ってください。</p>
+      <textarea id="draft" style="min-height:220px"></textarea>
+    </div>
+    <div>
+      <h2><span class="step">2</span>養護教諭のメモ</h2>
+      <p class="hint">観察・手当・その後・家庭へのお願いなどを、短く書くだけで大丈夫です。</p>
+      <textarea id="memo" style="min-height:220px" placeholder="例）赤み腫れなし、足首動かせる。冷却シートで冷やした。下校時シャトルバス、通常下校。家で様子見、痛み続けば受診を。"></textarea>
+    </div>
+  </div>
   <div class="btns">
-    <button class="primary" id="btnLoad">下書きを読み込む</button>
-    <span class="small">試す：</span>
+    <button class="primary" id="btnPrompt">Gemini に頼む文を作る</button>
+    <span class="hint" style="margin:0">試す：</span>
     <button class="small" data-demo="d1">デモ：足首のねんざ</button>
-    <button class="small" data-demo="d2">確認例：場所の食い違い</button>
-    <button class="small" data-demo="d3">確認例：左右の食い違い</button>
-    <button class="small" data-demo="d4">確認例：手当なし・打ち消し</button>
+    <button class="small" data-demo="d2">確認例：場所と左右の食い違い</button>
+    <button class="small" data-demo="d3">確認例：手当なし・打ち消し</button>
   </div>
-  <div id="loadMsg"></div>
+  <div id="checkArea"></div>
 </section>
 
-<section>
-  <h2>② 養護教諭のメモ</h2>
-  <p class="legend">聞き取りながら、違うところだけ押し直してください。<span>点線のわく</span>＝下書きで選ばれていた項目</p>
-  <div id="memo"></div>
-</section>
-
-<section>
-  <h2>③ 確認すること</h2>
-  <div id="conflicts"></div>
-  <ul class="checks" id="checks"></ul>
-  <div id="unknownBox"></div>
-  <div class="btns"><button class="primary" id="btnGen">文案を作る</button></div>
-  <div id="genMsg"></div>
-</section>
-
-<section id="outArea" class="hidden">
-  <h2>④ 文案</h2>
+<section id="promptArea" class="hidden">
+  <h2><span class="step">3</span>Gemini に頼む</h2>
+  <p class="hint">①［コピー］→ ②［Gemini を開く］→ ③ Gemini の入力欄に貼り付けて送る。学校名・あいさつ・氏名欄は、依頼文に入れていません。</p>
   <div id="staleMsg"></div>
-  <div id="fixList"></div>
-  <div class="out" id="out">
-    <label class="ttl" for="outPar">区切り線の下に入れる文章（保護者向け）</label>
-    <textarea id="outPar"></textarea>
-    <div class="btns"><button data-copy="outPar">コピー</button><span id="copyMsg-outPar"></span></div>
-    <div class="outgrid">
-      <div>
-        <label class="ttl" for="outMail">メール全文（区切り線の間も直したもの）</label>
-        <textarea id="outMail"></textarea>
-        <div class="btns"><button data-copy="outMail">コピー</button><span id="copyMsg-outMail"></span></div>
-      </div>
-      <div>
-        <label class="ttl" for="outRec">校内記録用の記録文</label>
-        <textarea id="outRec"></textarea>
-        <div class="btns"><button data-copy="outRec">コピー</button><span id="copyMsg-outRec"></span></div>
-      </div>
-    </div>
+  <div id="promptBox"><textarea id="prompt" style="min-height:200px"></textarea></div>
+  <div class="btns">
+    <button data-copy="prompt">コピー</button>
+    <button id="btnGemini">Gemini を開く</button>
+    <span id="copyMsg-prompt"></span>
   </div>
-  <div id="outWarn"></div>
-  <p class="small">文案は自由に直せます。送る前に必ず内容を確かめてください。</p>
+</section>
+
+<section id="replyArea" class="hidden">
+  <h2><span class="step">4</span>Gemini の返事を貼り付け</h2>
+  <p class="hint">Gemini が作った文章をコピーして、ここに貼ってから［チェックする］を押してください。</p>
+  <textarea id="reply" style="min-height:120px"></textarea>
+  <div class="btns">
+    <button class="primary" id="btnCheck">チェックする</button>
+    <span class="hint demoOnly hidden" style="margin:0">デモ用：</span>
+    <button class="small demoOnly hidden" data-sample="good">返事の例（問題なし）</button>
+    <button class="small demoOnly hidden" data-sample="bad">返事の例（まちがいあり）</button>
+  </div>
+  <div id="replyCheck"></div>
+</section>
+
+<section id="mailArea" class="hidden">
+  <h2><span class="step">5</span>保護者向けメール</h2>
+  <p class="hint">下書きの区切り線の下に、Gemini の文章を入れました。区切り線の間も、メモに合わせて直しています。送る前に必ず読み直してください。</p>
+  <div id="fixList"></div>
+  <textarea id="mail" style="min-height:320px"></textarea>
+  <div class="btns">
+    <button data-copy="mail">メール全文をコピー</button>
+    <button data-copy="reply">区切り線の下の文章だけコピー</button>
+    <span id="copyMsg-mail"></span><span id="copyMsg-reply"></span>
+  </div>
 </section>
 </main>
 
@@ -150,60 +116,15 @@ ul.checks li{margin:2px 0}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s ?? '').normalize('NFKC').replace(/\s/g, '');
-const endDot = s => { s = String(s).trim().replace(/[.．]$/, ''); return !s ? '' : /[。！？]$/.test(s) ? s : s + '。'; };
-const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const uniq = a => [...new Set(a)];
 
-/* ---------- 専用システムの項目（けがのきろく） ---------- */
-const SYS = [
-  {key:'itsu', label:'いつ（校時）', labels:['いつ（校時）','いつ','校時'], multi:false,
-    ask:'本人や担任に、けがが起きた時間を確認してください。', unconfName:'けがをした時間',
-    opts:['登校中','マイタイム（始業前）の時間','Morning Meeting','1時間目','休憩時間（1時間目後）','2時間目','スナックタイム','3時間目','休憩時間（3時間目後）','4時間目','ランチの準備中','ランチ','ランチブレイク','5時間目','休憩時間（5時間目後）','6時間目','Cleaning time','Closing Meeting','アフタースクール','下校中','家','放課後','部活']},
-  {key:'place', label:'場所', labels:['場所','けがをした場所','どこで（場所）'], multi:false,
-    ask:'担任や近くにいた人に、けがが起きた場所を確認してください。', unconfName:'けがをした場所',
-    opts:['グラウンド','森','アリじごく','教室','ろうか','階段','体育館','武道場','通学路（道路）','バス','ラーニングコモンズ','パスカル','テスラ','ギャラリー','エジソン','コルドンブルー','シェイクスピア','ダーウィン','アレキサンドリア','ソクラテスラボ','ダ・ヴィンチラボ','マルコポーロ','クッキングラボ','Science room（サイエンスルーム）','Music room（ミュージックルーム）','Art room（アートルーム）','センター棟','メイカーズスペース','畑','ビオトープ','校庭（土）','校庭（コンクリート）','昇降口','家','その他']},
-  {key:'part', label:'けがの部位', labels:['けがの部位','部位'], multi:true,
-    ask:'本人と一緒にけがをした部分をもう一度見て、部位を確認してください。', unconfName:'けがをした部位',
-    opts:['頭','額（おでこ）','ほお（ほっぺ）','目','鼻','口','歯','あご','耳','首','肩','腕','手・指','手首','肘','おなか','背中','腰','おしり','足','足の指','膝','足首','その他']},
-  {key:'pos', label:'けがの位置', labels:['けがの位置','位置'], multi:true,
-    ask:'本人と一緒にけがをした部分をもう一度見て、左右や位置を確認してください。', unconfName:'けがの左右や位置',
-    opts:['右','左','上','下','内側','外側','真ん中','両方','親指','人差し指','中指','薬指','小指']},
-  {key:'injury', label:'けが名', labels:['けが名'], multi:true,
-    ask:'けがの様子をもう一度見て、けが名を確認してください。', unconfName:'けが名',
-    opts:['すり傷','打った（だぼく）','切り傷','刺傷','つき指','虫さされ','捻挫','鼻血','とげ','やけど','目がおかしい','鼻がおかしい','耳がおかしい','わからない']},
-  {key:'cause', label:'原因（けが）', labels:['原因（けが）'], multi:false, tentative:true,
-    ask:'本人や近くにいた人に、けがの原因を確認してください。', unconfName:'けがの原因',
-    opts:['不明','転倒','衝突','ひねった','ぶつけた','その他']},
-  {key:'treat', label:'手当（けが）', labels:['手当（けが）','手当'], multi:true, tentative:true,
-    ask:'実際に行った手当を確認してください。', unconfName:'手当の内容',
-    opts:['冷やす','洗浄','消毒','絆創膏','湿布','ガーゼ','包帯','固定','止血','とげ抜き','安静']},
-];
-const FIELD = Object.fromEntries(SYS.map(f => [f.key, f]));
-const SIT_LABELS = ['原因（状況）','状況'];
-const SIDED = ['目','ほお（ほっぺ）','耳','肩','腕','手・指','手首','肘','足','足の指','膝','足首'];
-const FINGERS = ['親指','人差し指','中指','薬指','小指'];
-
-/* ---------- 養護教諭だけが書く項目 ---------- */
-const OBS = [{key:'redness', label:'赤み'}, {key:'swelling', label:'腫れ'}, {key:'bleeding', label:'出血'}, {key:'pain', label:'痛み'}];
-const AFTER = [
-  {k:'rest',   t:'保健室で休養',       s:'保健室でしばらく休養しました。'},
-  {k:'class',  t:'教室に戻った',       s:'その後は教室に戻りました。'},
-  {k:'pickup', t:'お迎えで早退',       s:'保護者の方のお迎えで早退しました。'},
-  {k:'bus',    t:'シャトルバスで下校', s:'下校時はシャトルバスを利用しました。'},
-  {k:'normal', t:'通常どおり下校',     s:'その後は通常どおり下校しております。'},
-];
-const HOME = [
-  {k:'watch',  t:'様子を見てほしい'},
-  {k:'clinic', t:'痛みが続けば受診を検討'},
-  {k:'tell',   t:'翌日の様子を知らせてほしい'},
-];
-// 手当の言い方（つなぐ形, 終わる形）
-const TREAT_PHRASE = {
-  '冷やす':['冷やし','冷やす'], '洗浄':['洗浄し','洗浄する'], '消毒':['消毒し','消毒する'], '絆創膏':['絆創膏を貼り','絆創膏を貼る'],
-  '湿布':['湿布を貼り','湿布を貼る'], 'ガーゼ':['ガーゼで保護し','ガーゼで保護する'], '包帯':['包帯を巻き','包帯を巻く'], '固定':['固定し','固定する'],
-  '止血':['止血し','止血する'], 'とげ抜き':['とげを抜き','とげを抜く'], '安静':['安静にし','安静にする'],
-};
-const CONFIRM_BY = ['本人に再確認','担任','近くにいた人','目で見て確認'];
+/* ---------- 専用システムの下書きの項目 ---------- */
+const PLACES = ['グラウンド','森','アリじごく','教室','ろうか','階段','体育館','武道場','通学路（道路）','バス','ラーニングコモンズ','パスカル','テスラ','ギャラリー','エジソン','コルドンブルー','シェイクスピア','ダーウィン','アレキサンドリア','ソクラテスラボ','ダ・ヴィンチラボ','マルコポーロ','クッキングラボ','Science room（サイエンスルーム）','Music room（ミュージックルーム）','Art room（アートルーム）','センター棟','メイカーズスペース','畑','ビオトープ','校庭（土）','校庭（コンクリート）','昇降口','家'];
+const PLACE_ALIAS = {'廊下':'ろうか','運動場':'グラウンド','校庭':'校庭'};
+const PARTS_RE = '(足首|足の指|足|膝|ひざ|肘|ひじ|手首|手の指|手|指|腕|肩|目|耳|ほお|ほっぺ|親指|人差し指|中指|薬指|小指)';
+const SEP_RE = /^[-－ー─━=＝]{8,}$/;
+const TREAT_WORDS = /手当|冷や|冷却|洗浄|洗っ|消毒|絆創膏|ばんそうこう|湿布|ガーゼ|包帯|固定|止血|とげ/;
+const OBS_WORDS = ['赤み','腫れ','出血','痛み','しびれ'];
 
 /* ---------- 架空のデモ ---------- */
 function demoMail(o){
@@ -232,458 +153,284 @@ https://example.com/
 ※こちらのメールへの返信はご遠慮ください。`;
 }
 const DEMOS = {
-  d1: {name:'デモ1', mail:{time:'17時18分', itsu:'ランチブレイク中（昼休み）', place:'教室', part:'足首', pos:'右', injury:'捻挫', cause:'不明', treat:'冷やす', sit:'教室内を歩いていた際、明らかなきっかけはなく右足首をひねった。'},
-       memo:{}, obs:{redness:'なし', swelling:'なし'}, move:'動かせる', after:['bus','normal'], home:['watch','clinic']},
-  d2: {name:'デモ2', mail:{time:'10時52分', itsu:'休憩時間（3時間目後）', place:'教室', part:'膝', pos:'右', injury:'すり傷', cause:'転倒', treat:'洗浄', sit:'走っていて転んだ。'},
-       memo:{place:['ろうか']}, obs:{bleeding:'あり'}, move:'', after:['class'], home:[]},
-  d3: {name:'デモ3', mail:{time:'13時40分', itsu:'5時間目', place:'体育館', part:'手・指', pos:'右、人差し指', injury:'つき指', cause:'その他', treat:'冷やす', sit:'バスケットボールを取ろうとして指に当たった。'},
-       memo:{pos:['左','人差し指']}, obs:{swelling:'あり'}, move:'動かせる', after:['class'], home:['watch','clinic']},
-  d4: {name:'デモ4', mail:{time:'9時05分', itsu:'1時間目', place:'グラウンド', part:'頭', pos:'', injury:'打った（だぼく）', cause:'衝突', treat:'', sit:'友達とぶつかって頭を打った。'},
-       memo:{}, obs:{redness:'なし', swelling:'なし', pain:'あり'}, move:'', after:['rest','class'], home:['watch']},
+  d1: {draft:{time:'17時18分', itsu:'ランチブレイク中（昼休み）', place:'教室', part:'足首', pos:'右', injury:'捻挫', cause:'不明', treat:'冷やす', sit:'教室内を歩いていた際、明らかなきっかけはなく右足首をひねった。'},
+       memo:'赤み腫れなし、足首動かせる。冷却シートで冷やした。下校時シャトルバスで駅まで、その後通常下校。家で様子見、痛み続けば受診を。',
+       good:'赤みや腫れがなく、足首を動かすことができることを確認したうえで、冷却シートを貼って冷やす手当を行いました。下校時はシャトルバスを利用して駅まで向かい、その後は通常どおり下校しております。\nご家庭におかれましても引き続き右足首の様子を見ていただき、痛みが続くようでしたら医療機関への受診をご検討いただけますと幸いです。',
+       bad:'赤みや腫れがあり、足首を動かすことができることを確認したうえで、冷却シートを貼って冷やす手当を行いました。下校時はシャトルバスを利用して駅まで向かい、その後は通常どおり下校しております。\nご家庭におかれましても引き続き左足首の様子を見ていただき、痛みが続くようでしたら医療機関への受診をご検討いただけますと幸いです。'},
+  d2: {draft:{time:'10時52分', itsu:'休憩時間（3時間目後）', place:'教室', part:'膝', pos:'右', injury:'すり傷', cause:'転倒', treat:'洗浄', sit:'走っていて転んだ。'},
+       memo:'ろうかで転んだとのこと。左膝のすり傷、出血少し。水で洗浄し絆創膏。教室に戻った。',
+       good:'左膝にすり傷があり、少し出血していたため、傷口を水で洗浄し、絆創膏を貼る手当を行いました。その後は教室に戻りました。\nけがをした場所については、現在確認しております。',
+       bad:'教室で転び、右膝にすり傷ができました。傷口を水で洗浄し、絆創膏を貼る手当を行いました。その後は教室に戻りました。'},
+  d3: {draft:{time:'9時05分', itsu:'1時間目', place:'グラウンド', part:'頭', pos:'', injury:'打った（だぼく）', cause:'衝突', treat:'', sit:'友達とぶつかって頭を打った。'},
+       memo:'赤み腫れなし、痛みあり。保健室で休養後、教室へ。家で様子見を。',
+       good:'赤みや腫れはありませんでしたが、痛みがあったため、保健室でしばらく休養したのち教室に戻りました。\nご家庭におかれましても、引き続き頭の様子を見ていただけますと幸いです。',
+       bad:'赤みや腫れはありませんでしたが、痛みがあったため、患部を冷やす手当を行い、保健室でしばらく休養したのち教室に戻りました。\nご家庭におかれましても、引き続き頭の様子を見ていただけますと幸いです。'},
 };
 
 /* ---------- 来室ごとの状態 ---------- */
 let seq = 0;
-function newVisit(){
-  seq++;
-  const v = {id:seq, name:`${seq}人目`, done:false, draftText:'', loaded:false, arrival:'', reason:'',
-    draft:{}, memo:{situation:''}, draftSit:'', obs:{}, move:'', after:[], home:[], extra:'', res:{},
-    unknown:[], hasSep:false, generated:false};
-  for (const f of SYS) { v.draft[f.key] = {sel:[], raw:''}; v.memo[f.key] = []; }
-  return v;
-}
+const newVisit = () => ({id: ++seq, draft:'', memo:'', reply:'', unconf:{}, demo:null, made:false, checked:false});
 const visits = [newVisit()];
 let cur = visits[0];
 
 /* ---------- 下書きの読み取り ---------- */
-const SEP_RE = /^[-－ー─━=＝]{8,}$/;
-function matchOpts(f, value){
-  const n = norm(value);
-  if (!n) return {sel:[], rest:''};
-  const opts = uniq(f.opts).sort((a, b) => norm(b).length - norm(a).length);
-  if (!f.multi) {
-    const hit = opts.find(o => n.includes(norm(o)));
-    return hit ? {sel:[hit], rest:''} : {sel:[], rest:value};
-  }
-  let r = n; const sel = [];
-  for (const o of opts) { const no = norm(o); if (r.includes(no)) { sel.push(o); r = r.split(no).join('|'); } }
-  const rest = r.replace(/[|、,，・\/／]/g, '');
-  return {sel: f.opts.filter(o => sel.includes(o)), rest};
-}
-function findLabel(label){
-  const n = norm(label);
-  const f = SYS.find(f => f.labels.some(l => norm(l) === n));
-  if (f) return f.key;
-  if (SIT_LABELS.some(l => norm(l) === n)) return 'situation';
-  if (norm('来室理由') === n) return 'reason';
-  return null;
-}
-function loadDraft(v, text){
-  v.draftText = text; v.unknown = []; v.res = {}; v.generated = false;
-  for (const f of SYS) { v.draft[f.key] = {sel:[], raw:''}; v.memo[f.key] = []; }
-  v.draftSit = ''; v.memo.situation = ''; v.reason = ''; v.arrival = '';
+function readBlock(text){
   const lines = text.split(/\r?\n/);
   const seps = lines.map((l, i) => SEP_RE.test(l.trim()) ? i : -1).filter(i => i >= 0);
-  v.hasSep = seps.length >= 2;
-  const from = v.hasSep ? seps[0] + 1 : 0, to = v.hasSep ? seps[1] : lines.length;
-  let found = 0;
+  const hasSep = seps.length >= 2;
+  const from = hasSep ? seps[0] + 1 : 0, to = hasSep ? seps[1] : lines.length;
+  const items = [];
   for (let i = from; i < to; i++) {
-    const line = lines[i].trim().replace(/^【|】$/g, '');
-    const m = line.match(/^([^:：]{1,20})[:：]\s*(.*)$/);
-    if (!m) continue;
-    const key = findLabel(m[1]);
-    if (!key) { if (v.hasSep && line) v.unknown.push(`読み取れなかった行：${line}`); continue; }
-    found++;
-    const val = m[2].trim();
-    if (key === 'reason') { v.reason = val; continue; }
-    if (key === 'situation') { v.draftSit = val; v.memo.situation = val; continue; }
-    const r = matchOpts(FIELD[key], val);
-    v.draft[key] = {sel:r.sel, raw:val};
-    v.memo[key] = [...r.sel];
-    if (r.rest) v.unknown.push(`${FIELD[key].label}「${val}」の中の「${r.rest}」は選択肢にないため、読み取れませんでした。`);
+    const m = lines[i].trim().match(/^【?([^:：【]{1,20})[:：]\s*(.*?)】?$/);
+    if (m) items.push({i, label: m[1].trim(), value: m[2].trim()});
   }
-  const t = norm(text).match(/(\d{1,2})時(\d{1,2})分に保健室に来室/);
-  if (t) v.arrival = `${t[1]}:${t[2].padStart(2, '0')}`;
-  v.loaded = found > 0;
-  return found;
+  return {lines, seps, hasSep, items};
+}
+const itemVal = (b, re) => (b.items.find(x => re.test(norm(x.label))) || {}).value || '';
+function sidesIn(text){
+  const n = String(text).normalize('NFKC');
+  const s = [];
+  if (/右/.test(n)) s.push('右');
+  if (/左/.test(n)) s.push('左');
+  if (/両/.test(n)) s.push('両方');
+  return s;
+}
+function memoSides(memo){
+  const re = new RegExp('(右|左|両)' + PARTS_RE, 'g');
+  return uniq([...String(memo).normalize('NFKC').matchAll(re)].map(m => m[1] === '両' ? '両方' : m[1]));
+}
+function memoPlace(memo){
+  const n = String(memo).normalize('NFKC');
+  const names = [...PLACES, ...Object.keys(PLACE_ALIAS)].sort((a, b) => b.length - a.length);
+  for (const p of names) {
+    const pn = p.normalize('NFKC').replace(/[()]/g, '\\$&');
+    // 「ろうかで転んだ」「場所はろうか」のときだけ、けがの場所として読む（「シャトルバスで駅まで」「家で様子見」は読まない）
+    const hurt = new RegExp(`(^|[^ァ-ヶー])${pn}(で|にて|内で|の中で)[^、。]{0,10}(転|こけ|ぶつ|打|ひね|捻|けが|怪我|切|当た|挟|落ち|すりむ)`);
+    const said = new RegExp(`場所[はがも:：]\\s*${pn}`);
+    if (hurt.test(n) || said.test(n)) return PLACE_ALIAS[p] || p;
+  }
+  return '';
 }
 
-/* ---------- 食い違い ---------- */
-const disp = (v, key) => v.draft[key].raw || v.draft[key].sel.join('、');
-function conflictOf(v, key){
-  if (!v.loaded) return null;
-  const d = v.draft[key].sel, m = v.memo[key];
-  if (!d.length || sameSet(d, m)) return null;
-  const f = FIELD[key];
-  const a = disp(v, key), b = m.length ? m.join('、') : '（なし）';
-  let msg = `${f.label}が『${a}』と『${b}』で食い違っています`;
-  if (key === 'pos') {
-    const sd = d.filter(x => x === '右' || x === '左'), sm = m.filter(x => x === '右' || x === '左');
-    if (sd.length && sm.length && !sameSet(sd, sm)) msg = `けがの位置の左右が『${a}』と『${b}』で食い違っています`;
+/* ---------- 食い違いと確認 ---------- */
+function analyze(v){
+  const b = readBlock(v.draft);
+  const place = itemVal(b, /^場所$/), pos = itemVal(b, /位置/), treat = itemVal(b, /^手当/), part = itemVal(b, /部位/);
+  const conflicts = [], notes = [];
+  const mp = memoPlace(v.memo);
+  if (place && mp && norm(place) !== norm(mp) && !norm(place).includes(norm(mp))) {
+    conflicts.push({key:'place', label:'場所', a:place, b:mp, msg:`場所が『${place}』（下書き）と『${mp}』（メモ）で食い違っています`, unconfText:'けがをした場所'});
   }
-  return {key, label:f.label, a, b, msg, ask:f.ask};
-}
-const conflictsOf = v => SYS.map(f => conflictOf(v, f.key)).filter(Boolean);
-const resOf = (v, key) => v.res[key] || (v.res[key] = {by:'', unconf:false});
-const isResolved = (v, key) => { const r = resOf(v, key); return r.unconf || !!r.by.trim(); };
-function finalOf(v, key){
-  const c = conflictOf(v, key);
-  if (c && resOf(v, key).unconf) return {unconf:true, vals:[], text:'確認中', c};
-  const vals = v.memo[key];
-  const same = sameSet(vals, v.draft[key].sel) && v.draft[key].raw;
-  return {unconf:false, vals, text: same ? v.draft[key].raw : vals.join('、'), c, added: !v.draft[key].sel.length && vals.length > 0};
+  const ds = sidesIn(pos), ms = memoSides(v.memo);
+  if (ds.length && ms.length && ds.sort().join() !== ms.sort().join()) {
+    conflicts.push({key:'side', label:'けがの左右', a:ds.join('・'), b:ms.join('・'), msg:`けがの左右が『${ds.join('・')}』（下書き）と『${ms.join('・')}』（メモ）で食い違っています`, unconfText:'けがの左右'});
+  }
+  if (!treat && !TREAT_WORDS.test(v.memo)) notes.push({t:'warn', s:'手当が下書きにもメモにも見当たりません。Gemini には「手当をしたと書かない」と伝えます。'});
+  if (part && /足首|膝|肘|手首|腕|肩|足|手|指|目|耳|ほお/.test(part) && !ds.length && !ms.length) notes.push({t:'warn', s:`けがの部位「${part}」の左右が、下書きにもメモにも見当たりません。`});
+  if (v.draft.trim() && !b.items.length) notes.push({t:'warn', s:'下書きの中に「項目名：値」の行が見つかりませんでした。専用システムの下書きをまるごと貼ってください。'});
+  if (/来室/.test(v.draft)) notes.push({t:'info', s:'来室時刻は、けがが起きた時間（いつ）とは別のものとして扱います。'});
+  return {b, place, pos, treat, part, conflicts, notes};
 }
 
-/* ---------- 画面：来室中の一覧 ---------- */
+/* ---------- Gemini への依頼文 ---------- */
+function makePrompt(v, A){
+  const block = A.b.hasSep ? A.b.lines.slice(A.b.seps[0] + 1, A.b.seps[1]).join('\n') : A.b.items.map(x => `${x.label}：${x.value}`).join('\n');
+  const rules = [
+    '丁寧で簡潔な文章にする（2〜5文くらい）。',
+    '下書きとメモに書かれている事実だけを使う。観察したこと・手当・けがの部位などを推測で付け足さない。',
+    '「なし」「ない」などの打ち消しを逆にしない。右と左を入れ替えない。',
+    '手当が書かれていなければ、手当をしたとは書かない。',
+    '家庭へのお願いや今後の連絡は、メモに書かれているときだけ入れる。',
+    '下書きとメモで内容が違うときは、メモを正しいものとして扱う。',
+    '児童生徒の氏名は書かない。',
+    'あいさつ・結び・区切り線の中の項目は書かない。区切り線の下に入れる文章だけを書く。',
+    '出力は文章だけにする。見出し・説明・記号の飾りはつけない。',
+  ];
+  const un = A.conflicts.filter(c => v.unconf[c.key]);
+  if (un.length) rules.push(`次の項目はまだ確認できていないので、文章では断定せず、最後に「${un.map(c => c.unconfText).join('・')}については、現在確認しております。」と書く：${un.map(c => c.label).join('、')}（下書きとメモのどちらの値も書かない）`);
+  if (!A.treat && !TREAT_WORDS.test(v.memo)) rules.push('今回は手当の記録がないので、手当については書かない。');
+  return `小学校・中学校の保健室で、保護者向けメールの文章づくりを手伝ってください。
+下の「下書き（児童生徒の入力）」と「養護教諭のメモ」をもとに、メールの区切り線の下に入れる文章を作ってください。
+
+【守ること】
+${rules.map(r => '・' + r).join('\n')}
+
+【文体の例】
+赤みや腫れがなく、足首を動かすことができることを確認したうえで、冷却シートを貼って冷やす手当を行いました。その後は通常どおり下校しております。
+ご家庭におかれましても引き続き右足首の様子を見ていただき、痛みが続くようでしたら医療機関への受診をご検討いただけますと幸いです。
+
+【下書き（児童生徒の入力）】
+${block}
+
+【養護教諭のメモ】
+${v.memo.trim() || '（なし）'}`;
+}
+
+/* ---------- 返事のチェック ---------- */
+function checkReply(v, A, reply){
+  const W = [];
+  const r = String(reply).normalize('NFKC');
+  if (!r.trim()) return [{t:'warn', s:'返事が空です。Gemini の文章を貼ってください。'}];
+  // 左右
+  const sideC = A.conflicts.find(c => c.key === 'side');
+  const finalSides = sideC ? (v.unconf.side ? [] : memoSides(v.memo)) : (memoSides(v.memo).length ? memoSides(v.memo) : sidesIn(A.pos));
+  const rs = memoSides(r);
+  for (const s of rs) if (!finalSides.includes(s)) W.push({t:'warn', s: sideC && v.unconf.side ? `未確認の左右（「${s}」）が書かれています。` : `「${s}」と書かれていますが、メモ・下書きでは「${finalSides.join('・') || 'なし'}」です。左右が入れ替わっていないか確認してください。`});
+  // 未確認の場所
+  const pc = A.conflicts.find(c => c.key === 'place');
+  // 「教室に戻りました」は、けがの場所の話ではないので除いて調べる
+  const hasPlace = x => r.split(x.normalize('NFKC') + 'に戻').join('').includes(x.normalize('NFKC'));
+  if (pc && v.unconf.place) for (const x of [pc.a, pc.b, '廊下']) if (x && hasPlace(x)) W.push({t:'warn', s:`未確認の場所「${x}」が書かれています。`});
+  if (pc && !v.unconf.place && hasPlace(pc.a)) W.push({t:'warn', s:`下書きの場所「${pc.a}」が書かれています。メモでは「${pc.b}」です。`});
+  // 未確認なら「確認しております」があるか
+  for (const c of A.conflicts.filter(c => v.unconf[c.key])) if (!/確認して(おり|い)ます/.test(r)) W.push({t:'warn', s:`「${c.unconfText}については、現在確認しております」にあたる文がありません。`});
+  // 手当の書き足し
+  if (!A.treat && !TREAT_WORDS.test(v.memo) && TREAT_WORDS.test(r)) W.push({t:'warn', s:'手当の記録がないのに、手当のことが書かれています（例：冷やす、手当）。'});
+  // 打ち消しの入れ替わり
+  // 「赤み腫れなし」「痛みあり」のような区切り（、。）ごとに、ある／ないを判断する
+  const NEG = /なし|なく|ない|ません|無し|見られず|みられず/, POS = /あり|ある|あっ|有り|見られ|みられ/;
+  const polarity = (text, w) => {
+    const cl = String(text).normalize('NFKC').split(/[、。,，\n]/).filter(c => c.includes(w));
+    if (!cl.length) return '';
+    if (cl.some(c => NEG.test(c))) return 'neg';
+    if (cl.some(c => POS.test(c))) return 'pos';
+    return '';
+  };
+  for (const w of OBS_WORDS) {
+    const pm = polarity(v.memo, w), pr = polarity(r, w);
+    if (pm === 'neg' && pr === 'pos') W.push({t:'warn', s:`メモでは「${w}」がないのに、返事では「${w}がある」となっています。`});
+    if (pm === 'pos' && pr === 'neg') W.push({t:'warn', s:`メモでは「${w}」があるのに、返事では「${w}がない」となっています。`});
+  }
+  // 氏名など
+  if (/さん|くん|ちゃん/.test(r)) W.push({t:'warn', s:'「〜さん」などの呼び方が入っています。氏名が書かれていないか確認してください。'});
+  if (/^#|^\*|^・|^-/m.test(r)) W.push({t:'info', s:'見出しや記号が入っています。メールに合わない場合は消してください。'});
+  return uniq(W.map(w => JSON.stringify(w))).map(s => JSON.parse(s));
+}
+
+/* ---------- メール全文 ---------- */
+function makeMail(v, A, reply){
+  const b = A.b;
+  if (!b.hasSep) return reply.trim();
+  const lines = [...b.lines];
+  const fixes = [];
+  for (const it of b.items) {
+    const n = norm(it.label);
+    const pc = A.conflicts.find(c => c.key === 'place');
+    if (pc && n === '場所') {
+      const nv = v.unconf.place ? '確認中' : pc.b;
+      lines[it.i] = `${it.label}：${nv}`; fixes.push(`場所：「${pc.a}」→「${nv}」`);
+    }
+    const sc = A.conflicts.find(c => c.key === 'side');
+    if (sc && /位置/.test(n)) {
+      const others = it.value.split(/[、,]/).map(x => x.trim()).filter(x => x && !['右','左','両方'].includes(x));
+      const val = v.unconf.side ? '確認中' : [...memoSides(v.memo), ...others].join('、');
+      lines[it.i] = `${it.label}：${val}`; fixes.push(`けがの位置：「${it.value}」→「${val}」`);
+    }
+  }
+  const s2 = b.seps[1];
+  let end = lines.findIndex((l, i) => i > s2 && /メールを確認された場合|お大事に/.test(l));
+  if (end < 0) end = s2 + 1;
+  const out = [...lines.slice(0, s2 + 1), ...reply.trim().split(/\r?\n/), '', ...lines.slice(end)];
+  return {text: out.join('\n'), fixes};
+}
+
+/* ---------- 画面 ---------- */
 function renderVisits(){
-  $('#visits').innerHTML = visits.map(v =>
-    `<button class="visit ${v === cur ? 'cur' : ''} ${v.done ? 'done' : ''}" data-visit="${v.id}">${esc(v.name)}${v.done ? '（完了）' : ''}</button>`
-  ).join('') + '<button class="small" id="btnAdd">＋ 来室を追加</button>';
-  $('#vname').value = cur.name;
-  $('#btnDone').textContent = cur.done ? '入力中に戻す' : '完了にする';
+  $('#visits').innerHTML = visits.map(v => `<button class="visit ${v === cur ? 'cur' : ''}" data-visit="${v.id}">${v.id}人目</button>`).join('')
+    + '<button class="small" id="btnAdd">＋ 来室を追加</button>'
+    + (visits.length > 1 ? '<button class="small danger" id="btnDel">この人を消す</button>' : '');
 }
 function renderAll(){
   renderVisits();
-  $('#draft').value = cur.draftText;
-  $('#loadMsg').innerHTML = cur.loaded ? loadSummary(cur) : '';
-  renderMemo(); renderChecks();
-  $('#genMsg').innerHTML = '';
-  if (cur.generated) { showOutputs(cur); } else $('#outArea').classList.add('hidden');
+  $('#draft').value = cur.draft; $('#memo').value = cur.memo; $('#reply').value = cur.reply;
+  document.querySelectorAll('.demoOnly').forEach(e => e.classList.toggle('hidden', !cur.demo));
+  if (cur.made) buildPrompt(false); else { $('#checkArea').innerHTML = ''; ['#promptArea','#replyArea','#mailArea'].forEach(s => $(s).classList.add('hidden')); }
+  if (cur.checked) runCheck(); else { $('#replyCheck').innerHTML = ''; $('#mailArea').classList.add('hidden'); }
 }
-function loadSummary(v){
-  let h = `<div class="notice ok">下書きを読み込みました。②のボタンに反映しています。</div>`;
-  if (v.reason && !norm(v.reason).includes('けが')) h += `<div class="notice warn">来室理由が「${esc(v.reason)}」です。このデモは、けがの記録だけに対応しています。</div>`;
-  return h;
-}
-
-/* ---------- 画面：メモ ---------- */
-function chipsHTML(group, opts, selected, draftSel){
-  return `<div class="chips">${opts.map(o =>
-    `<button class="chip ${selected.includes(o) ? 'on' : ''} ${draftSel.includes(o) ? 'd' : ''}" data-g="${group}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
-}
-function renderMemo(){
+function buildPrompt(scroll){
   const v = cur;
+  if (!v.draft.trim() && !v.memo.trim()) {
+    $('#checkArea').innerHTML = '<div class="notice warn">下書きもメモも空です。貼り付けるか、デモを押してください。</div>';
+    return;
+  }
+  const A = analyze(v);
   let h = '';
-  for (const f of SYS) {
-    const d = v.draft[f.key], c = conflictOf(v, f.key);
-    let badge = '';
-    if (c) badge = '<span class="badge c">下書きと違う</span>';
-    else if (v.loaded && !d.sel.length && v.memo[f.key].length) badge = '<span class="badge a">メモで追加</span>';
-    if (f.tentative) badge += '<span class="badge t">選択肢は仮</span>';
-    h += `<div class="field"><div class="fhead"><b>${esc(f.label)}</b>${v.loaded ? `<span class="dr">下書き：${esc(disp(v, f.key) || '（なし）')}</span>` : ''}${badge}${f.multi ? '<span class="dr">（いくつでも）</span>' : ''}</div>
-      ${chipsHTML('sys:' + f.key, uniq(f.opts), v.memo[f.key], d.sel)}</div>`;
-  }
-  const sitChanged = v.loaded && v.memo.situation !== v.draftSit;
-  h += `<div class="field"><div class="fhead"><b>原因（状況）</b>${sitChanged ? '<span class="badge a">書き換えあり</span>' : ''}</div>
-    <textarea id="sit" style="min-height:70px" placeholder="何をしていたら、どうして、どうなった">${esc(v.memo.situation)}</textarea></div>`;
-  h += `<div class="field"><div class="fhead"><b>観察</b><span class="dr">養護教諭が確認したこと</span></div>
-    ${OBS.map(o => `<div class="obsrow"><span class="nm">${o.label}</span>${['あり','なし'].map(x =>
-      `<button class="chip ${v.obs[o.key] === x ? 'on' : ''}" data-g="obs:${o.key}" data-v="${x}">${x}</button>`).join('')}</div>`).join('')}
-    <div class="obsrow"><span class="nm">動き</span>${['動かせる','動かしにくい'].map(x =>
-      `<button class="chip ${v.move === x ? 'on' : ''}" data-g="move" data-v="${x}">${x}</button>`).join('')}</div></div>`;
-  h += `<div class="field"><div class="fhead"><b>その後</b></div>${chipsHTML('after', AFTER.map(a => a.t), AFTER.filter(a => v.after.includes(a.k)).map(a => a.t), [])}</div>`;
-  h += `<div class="field"><div class="fhead"><b>家庭へのお願い</b><span class="dr">選んだときだけ文に入れます</span></div>${chipsHTML('home', HOME.map(a => a.t), HOME.filter(a => v.home.includes(a.k)).map(a => a.t), [])}</div>`;
-  h += `<div class="field"><div class="fhead"><b>追加の一文</b><span class="dr">文章の最後に、そのまま入れます</span></div><input type="text" id="extra" value="${esc(v.extra)}"></div>`;
-  $('#memo').innerHTML = h;
+  if (A.conflicts.length) {
+    h += A.conflicts.map(c => `<div class="conflict done"><p class="msg">⚠ ${esc(c.msg)}</p>
+      <div class="hint" style="margin:0">メモの「${esc(c.b)}」を正しいものとして文章を作ります。</div>
+      <label class="hint" style="display:block;margin:4px 0 0"><input type="checkbox" data-unconf="${c.key}" ${v.unconf[c.key] ? 'checked' : ''}> まだ確認できていない（文章では断定しない）</label></div>`).join('');
+  } else if (v.draft.trim() && v.memo.trim()) h += '<div class="notice ok">下書きとメモで、場所や左右の食い違いは見つかりませんでした。</div>';
+  h += A.notes.map(n => `<div class="notice ${n.t}">${esc(n.s)}</div>`).join('');
+  $('#checkArea').innerHTML = h;
+  $('#prompt').value = makePrompt(v, A);
+  $('#staleMsg').innerHTML = ''; $('#promptBox').classList.remove('stale');
+  $('#copyMsg-prompt').innerHTML = '';
+  v.made = true;
+  $('#promptArea').classList.remove('hidden'); $('#replyArea').classList.remove('hidden');
+  if (scroll) $('#promptArea').scrollIntoView({behavior:'smooth', block:'start'});
 }
-
-/* ---------- 画面：確認すること ---------- */
-function checksOf(v){
-  const C = [];
-  const part = v.memo.part, pos = v.memo.pos;
-  if (!v.memo.treat.length) C.push({t:'warn', s:'手当が選ばれていません。文章には手当を書きません。'});
-  if (part.some(p => SIDED.includes(p)) && !pos.some(p => ['右','左','両方'].includes(p))) C.push({t:'warn', s:`けがの部位「${part.join('、')}」の左右が選ばれていません。`});
-  if (!part.length) C.push({t:'warn', s:'けがの部位が選ばれていません。'});
-  if (v.memo.injury.includes('わからない')) C.push({t:'warn', s:'けが名が「わからない」になっています。けがの様子を見て確認してください。'});
-  if (!OBS.some(o => v.obs[o.key]) && !v.move) C.push({t:'info', s:'観察が選ばれていないので、確認したことは文章に書きません。'});
-  if (v.arrival) C.push({t:'info', s:`来室時刻（${v.arrival}）は、けがが起きた時間（いつ）とは別の項目として扱い、比べていません。`});
-  if (v.loaded && v.memo.situation !== v.draftSit) C.push({t:'info', s:'原因（状況）を書き換えています。記録文では「養護教諭の聞き取り」として残します。'});
-  for (const u of v.unknown) C.push({t:'warn', s:u});
-  if (v.draftText.trim() && !v.loaded) C.push({t:'warn', s:'下書きがまだ読み込まれていません。［下書きを読み込む］を押してください。'});
-  return C;
+function runCheck(){
+  const v = cur, A = analyze(v);
+  const W = checkReply(v, A, v.reply);
+  const box = $('#replyCheck');
+  if (!v.reply.trim()) { box.innerHTML = '<div class="notice warn">返事が空です。Gemini の文章を貼ってください。</div>'; $('#mailArea').classList.add('hidden'); return; }
+  box.innerHTML = W.length
+    ? W.map(w => `<div class="notice ${w.t}">${w.t === 'warn' ? '⚠ ' : ''}${esc(w.s)}</div>`).join('') + '<p class="hint">気になるところは、上の返事の欄を直してから、もう一度［チェックする］を押してください。</p>'
+    : '<div class="notice ok">✓ 左右の入れ替わり・打ち消しの逆転・手当の書き足し・未確認の値は見つかりませんでした。最後は目で確かめてください。</div>';
+  const M = makeMail(v, A, v.reply);
+  $('#mail').value = typeof M === 'string' ? M : M.text;
+  const fixes = typeof M === 'string' ? [] : M.fixes;
+  $('#fixList').innerHTML = fixes.length ? `<div class="notice info"><b>区切り線の間で直したところ</b>（専用システムの記録も直してください）<br>${fixes.map(esc).join('<br>')}</div>` : '';
+  if (typeof M === 'string') $('#fixList').innerHTML += '<div class="notice warn">下書きに区切り線が見つからないため、Gemini の文章だけを表示しています。</div>';
+  v.checked = true;
+  $('#mailArea').classList.remove('hidden');
 }
-function renderChecks(){
-  const v = cur, cs = conflictsOf(v);
-  const box = $('#conflicts');
-  box.innerHTML = !v.loaded ? '' : cs.length ? '' : '<div class="notice ok">下書きとメモの食い違いはありません。</div>';
-  for (const c of cs) {
-    const r = resOf(v, c.key);
-    const d = document.createElement('div');
-    d.className = 'conflict';
-    d.dataset.ck = c.key;
-    d.innerHTML = `
-      <p class="msg">⚠ ${esc(c.msg)}</p>
-      <div class="line3">
-        <div><b>下書き</b>${esc(c.a)}</div>
-        <div><b>メモ</b>${esc(c.b)}</div>
-        <div><b>確認すること</b>${esc(c.ask)}</div>
-      </div>
-      <div style="margin-top:8px"><label class="small">確認した相手・方法（メモの値で進めます）</label>
-        <input type="text" data-by="${c.key}" value="${esc(r.by)}" placeholder="例：担任">
-        <div class="btns">${CONFIRM_BY.map(x => `<button class="small" data-byset="${c.key}" data-v="${x}">${x}</button>`).join('')}
-          <button class="small danger" data-revert="${c.key}">下書きに戻す</button></div>
-      </div>
-      <label class="small" style="display:block;margin-top:6px"><input type="checkbox" data-unconf="${c.key}" ${r.unconf ? 'checked' : ''}> 未確認のまま進める（文章では断定しません）</label>
-      <div class="state"></div>`;
-    box.appendChild(d);
-    updateConflictCard(c.key);
-  }
-  $('#checks').innerHTML = checksOf(v).map(c => `<li style="color:var(--${c.t === 'info' ? 'info' : 'warn'})">${esc(c.s)}</li>`).join('');
-}
-function updateConflictCard(key){
-  const card = document.querySelector(`.conflict[data-ck="${key}"]`);
-  if (!card) return;
-  const r = resOf(cur, key), c = conflictOf(cur, key);
-  card.querySelector(`[data-by="${key}"]`).disabled = r.unconf;
-  card.querySelectorAll(`[data-byset="${key}"]`).forEach(b => b.disabled = r.unconf);
-  card.classList.toggle('done', isResolved(cur, key));
-  const s = card.querySelector('.state');
-  if (r.unconf) s.innerHTML = '<span style="color:var(--accent)">✓ 未確認として進めます。保護者向けの文章では断定せず、メールの区切り線の間は「確認中」にします。</span>';
-  else if (r.by.trim()) s.innerHTML = `<span style="color:var(--accent)">✓ 「${esc(c.b)}」（${esc(r.by)}）として進めます。</span>`;
-  else s.innerHTML = '<span style="color:var(--warn)">まだ決まっていません。確認した相手を入れるか、「未確認のまま進める」を選んでください。</span>';
-}
-
-/* ---------- 文案づくり ---------- */
-function partPhrase(v){
-  const P = finalOf(v, 'part'), Q = finalOf(v, 'pos');
-  const parts = P.vals.filter(p => p !== 'その他'), pos = Q.vals;
-  const nm = p => p === '手・指' ? '手や指' : p.replace(/（.*）$/, '');
-  if (!parts.length) return {full:'', bare:''};
-  if (parts.length > 1) { const s = parts.map(nm).join('や'); return {full:s, bare:s}; }
-  const p = parts[0];
-  const hasR = pos.includes('右'), hasL = pos.includes('左');
-  const side = pos.includes('両方') || (hasR && hasL) ? '両' : hasR ? '右' : hasL ? '左' : '';
-  const finger = pos.find(x => FINGERS.includes(x));
-  const detail = pos.filter(x => ['上','下','内側','外側','真ん中'].includes(x)).join('・');
-  let full;
-  if (finger && (p === '手・指' || p === '足の指')) full = `${side}${p === '足の指' ? '足' : '手'}の${finger}`;
-  else full = side + nm(p);
-  if (detail) full += `の${detail}`;
-  return {full, bare: finger && (p === '手・指' || p === '足の指') ? finger : nm(p)};
-}
-function treatPhrase(v){
-  const T = finalOf(v, 'treat').vals;
-  const wound = finalOf(v, 'injury').vals.some(x => ['すり傷','切り傷','刺傷'].includes(x));
-  const ph = T.map(t => { const p = TREAT_PHRASE[t] || [`${t}の手当をし`, `${t}の手当をする`]; return t === '洗浄' && wound ? ['傷口を洗浄し','傷口を洗浄する'] : p; });
-  if (!ph.length) return '';
-  return ph.slice(0, -1).map(p => p[0] + '、').join('') + ph[ph.length - 1][1];
-}
-function obsClauses(v, bare){
-  const cl = [];
-  const pos = OBS.filter(o => v.obs[o.key] === 'あり').map(o => o.label);
-  const neg = OBS.filter(o => v.obs[o.key] === 'なし').map(o => o.label);
-  const tgt = bare || 'けがをした部分';
-  if (pos.length) cl.push([`${pos.join('や')}があり`, `${pos.join('や')}がある`]);
-  if (neg.length) cl.push([`${neg.join('や')}がなく`, `${neg.join('や')}がない`]);
-  if (v.move === '動かせる') cl.push([`${tgt}を動かすことができ`, `${tgt}を動かすことができる`]);
-  if (v.move === '動かしにくい') cl.push([`${tgt}を動かしにくく`, `${tgt}を動かしにくい`]);
-  return cl;
-}
-function makeParagraph(v){
-  const {full, bare} = partPhrase(v);
-  const cl = obsClauses(v, bare);
-  const obs = cl.length ? cl.slice(0, -1).map(c => c[0] + '、').join('') + cl[cl.length - 1][1] + 'こと' : '';
-  const tr = treatPhrase(v);
-  const L1 = [], L2 = [];
-  if (obs && tr) L1.push(`${obs}を確認したうえで、${tr}手当を行いました。`);
-  else if (obs) L1.push(`${obs}を確認しました。`);
-  else if (tr) L1.push(`保健室で${tr}手当を行いました。`);
-  for (const a of AFTER) if (v.after.includes(a.k)) L1.push(a.s);
-  const un = conflictsOf(v).filter(c => resOf(v, c.key).unconf).map(c => FIELD[c.key].unconfName);
-  if (un.length) L1.push(`${un.join('・')}については、現在確認しております。`);
-  const target = full || 'けがをした部分';
-  const w = v.home.includes('watch'), c = v.home.includes('clinic');
-  if (w && c) L2.push(`ご家庭におかれましても引き続き${target}の様子を見ていただき、痛みが続くようでしたら医療機関への受診をご検討いただけますと幸いです。`);
-  else if (w) L2.push(`ご家庭におかれましても引き続き${target}の様子を見ていただけますと幸いです。`);
-  else if (c) L2.push('痛みが続くようでしたら、医療機関への受診をご検討いただけますと幸いです。');
-  if (v.home.includes('tell')) L2.push('明日の様子についても、お知らせいただけますと幸いです。');
-  if (v.extra.trim()) L2.push(endDot(v.extra));
-  return [L1.join(''), L2.join('')].filter(Boolean).join('\n');
-}
-function makeMail(v, par){
-  if (!v.loaded || !v.hasSep) return '';
-  const lines = v.draftText.split(/\r?\n/);
-  const seps = lines.map((l, i) => SEP_RE.test(l.trim()) ? i : -1).filter(i => i >= 0);
-  const [s1, s2] = seps;
-  const seen = new Set();
-  for (let i = s1 + 1; i < s2; i++) {
-    const m = lines[i].trim().match(/^([^:：【]{1,20})[:：]\s*(.*)$/);
-    if (!m) continue;
-    const key = findLabel(m[1]);
-    if (!key || key === 'reason') continue;
-    seen.add(key);
-    const val = key === 'situation' ? v.memo.situation : finalOf(v, key).text;
-    lines[i] = `${m[1]}：${val}`;
-  }
-  const add = SYS.filter(f => !seen.has(f.key) && (finalOf(v, f.key).vals.length || finalOf(v, f.key).unconf)).map(f => `${f.label}：${finalOf(v, f.key).text}`);
-  // 区切り線の下：次の決まり文句までを、作った文章に置き換える
-  let end = lines.findIndex((l, i) => i > s2 && /メールを確認された場合|お大事に/.test(l));
-  if (end < 0) end = s2 + 1;
-  const out = [...lines.slice(0, s2), ...add, lines[s2], ...(par ? par.split('\n') : []), '', ...lines.slice(end)];
-  return out.join('\n');
-}
-function makeRecord(v){
-  const R = [];
-  if (v.arrival) R.push(`来室時刻：${v.arrival}`);
-  for (const f of SYS) {
-    const F = finalOf(v, f.key);
-    if (F.unconf) { R.push(`${f.label}：確認中（下書き「${F.c.a}」／メモ「${F.c.b}」）`); continue; }
-    if (!F.vals.length && !F.c) continue;
-    let note = '';
-    if (F.c) note = `（下書き「${F.c.a}」から変更・確認：${resOf(v, f.key).by.trim()}）`;
-    else if (F.added) note = '（養護教諭のメモで追加）';
-    R.push(`${f.label}：${F.text || '（なし）'}${note}`);
-  }
-  if (!finalOf(v, 'treat').vals.length && !finalOf(v, 'treat').unconf) R.push('手当（けが）：記載なし');
-  if (v.memo.situation.trim()) R.push(`原因（状況）（${v.loaded && v.memo.situation !== v.draftSit ? '養護教諭の聞き取り' : '本人の入力'}）：${v.memo.situation.trim()}`);
-  const o = [];
-  const pos = OBS.filter(x => v.obs[x.key] === 'あり').map(x => x.label), neg = OBS.filter(x => v.obs[x.key] === 'なし').map(x => x.label);
-  if (pos.length) o.push(`${pos.join('・')}あり`);
-  if (neg.length) o.push(`${neg.join('・')}なし`);
-  if (v.move) o.push(v.move);
-  if (o.length) R.push(`観察：${o.join('、')}`);
-  const af = AFTER.filter(a => v.after.includes(a.k)).map(a => a.t);
-  if (af.length) R.push(`その後：${af.join('、')}`);
-  const hm = HOME.filter(a => v.home.includes(a.k)).map(a => a.t);
-  if (hm.length) R.push(`家庭へのお願い：${hm.join('、')}`);
-  return R.join('\n');
-}
-function memoIsEmpty(v){
-  return SYS.every(f => !v.memo[f.key].length) && !v.memo.situation.trim() && !OBS.some(o => v.obs[o.key]) && !v.move && !v.after.length && !v.home.length && !v.extra.trim();
-}
-function generate(){
-  const v = cur, msg = $('#genMsg');
-  if (!v.draftText.trim() && memoIsEmpty(v)) { msg.innerHTML = '<div class="notice warn">下書きもメモも空なので、文案は作りません。</div>'; return; }
-  if (v.draftText.trim() && !v.loaded) { msg.innerHTML = '<div class="notice warn">下書きがまだ読み込まれていません。①の［下書きを読み込む］を押してください。</div>'; return; }
-  const open = conflictsOf(v).filter(c => !isResolved(v, c.key));
-  if (open.length) { msg.innerHTML = `<div class="notice warn">決まっていない確認事項が${open.length}件あります：${open.map(c => esc(c.label)).join('、')}。確認した相手を入れるか、「未確認のまま進める」を選んでください。</div>`; return; }
-  msg.innerHTML = '';
-  v.generated = true;
-  v.out = {par: makeParagraph(v)};
-  v.out.mail = makeMail(v, v.out.par);
-  v.out.rec = makeRecord(v);
-  v.stale = false;
-  showOutputs(v, true);
-  $('#outArea').scrollIntoView({behavior:'smooth', block:'start'});
-}
-function showOutputs(v, fresh){
-  $('#outArea').classList.remove('hidden');
-  $('#outPar').value = v.out.par; $('#outMail').value = v.out.mail; $('#outRec').value = v.out.rec;
-  ['outPar','outMail','outRec'].forEach(id => $('#copyMsg-' + id).innerHTML = '');
-  if (!v.out.mail) $('#outMail').placeholder = v.loaded ? '下書きに区切り線が見つからないため、メール全文は作れませんでした。' : '下書きがないため、メール全文は作れません。';
-  // 専用システムで直す項目
-  const fixes = conflictsOf(v).map(c => resOf(v, c.key).unconf
-    ? `${c.label}：確認中（下書き「${c.a}」のままにするか、確認後に直す）`
-    : `${c.label}：「${c.a}」→「${c.b}」`);
-  const adds = SYS.filter(f => finalOf(v, f.key).added).map(f => `${f.label}：「${v.memo[f.key].join('、')}」を追加`);
-  const all = [...fixes, ...adds];
-  $('#fixList').innerHTML = all.length ? `<div class="notice info"><b>専用システムで直す項目</b><br>${all.map(esc).join('<br>')}</div>` : '';
-  // 未確認の値が残っていないか
-  const W = [];
-  for (const c of conflictsOf(v).filter(c => resOf(v, c.key).unconf)) {
-    for (const x of uniq([...v.draft[c.key].sel, ...v.memo[c.key]])) {
-      if (['右','左'].includes(x)) { if (/[右左](足|手|膝|肘|肩|腕|目|耳|ほお)/.test(v.out.par)) W.push(`保護者向けの文章に、未確認の左右が含まれています。`); continue; }
-      const parBody = AFTER.reduce((s, a) => s.split(a.s).join(''), v.out.par); // 「教室に戻りました」などの決まり文は除いて調べる
-      if (parBody.includes(x)) W.push(`保護者向けの文章に、未確認の「${x}」が含まれています。`);
-      const sitLine = (v.out.mail.split('\n').find(l => /^原因（状況）/.test(l)) || '');
-      if (sitLine.includes(x)) W.push(`メール全文の「原因（状況）」に、未確認の「${x}」が含まれています。確認して直してください。`);
-    }
-  }
-  $('#outWarn').innerHTML = uniq(W).map(w => `<div class="notice warn">${esc(w)}</div>`).join('');
-  setStale(!!v.stale);
-}
-function setStale(on){
-  $('#out').classList.toggle('stale', on);
-  $('#staleMsg').innerHTML = on ? '<div class="notice warn">内容が変わりました。この文案は古い内容です。［文案を作る］をもう一度押してください。</div>' : '';
-}
-function changed(){
-  if (cur.generated) { cur.stale = true; setStale(true); }
+function stale(){
+  if (cur.made) { $('#staleMsg').innerHTML = '<div class="notice warn">下書きかメモが変わりました。［Gemini に頼む文を作る］をもう一度押してください。</div>'; $('#promptBox').classList.add('stale'); }
 }
 
 /* ---------- コピー ---------- */
 async function copyOut(id){
   const ta = document.getElementById(id), box = $('#copyMsg-' + id);
   const ok = () => box.innerHTML = '<span style="color:var(--accent)">コピーしました。</span>';
-  try {
-    if (!navigator.clipboard) throw new Error('no clipboard');
-    await navigator.clipboard.writeText(ta.value); ok();
-  } catch (e) {
-    ta.focus(); ta.select();
-    let done = false;
+  try { if (!navigator.clipboard) throw 0; await navigator.clipboard.writeText(ta.value); ok(); }
+  catch (e) {
+    ta.focus(); ta.select(); let done = false;
     try { done = document.execCommand('copy'); } catch (_) {}
-    if (done) ok();
-    else box.innerHTML = '<span style="color:var(--warn)">コピーできませんでした。文面を選択したので、⌘＋C（Windows は Ctrl＋C）でコピーしてください。</span>';
+    if (done) ok(); else box.innerHTML = '<span style="color:var(--warn)">コピーできませんでした。文面を選択したので、⌘＋C でコピーしてください。</span>';
   }
 }
 
 /* ---------- 操作 ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('button');
-  if (!t) return;
-  const v = cur;
-  if (t.id === 'btnAdd') { const n = newVisit(); visits.push(n); cur = n; renderAll(); return; }
-  if (t.dataset.visit) { cur = visits.find(x => x.id === +t.dataset.visit); renderAll(); return; }
-  if (t.id === 'btnDone') { v.done = !v.done; renderVisits(); return; }
-  if (t.id === 'btnDel') {
-    if (!confirm(`「${v.name}」を一覧から消します。入力した内容も消えます。よろしいですか？`)) return;
-    visits.splice(visits.indexOf(v), 1);
-    if (!visits.length) visits.push(newVisit());
-    cur = visits[0]; renderAll(); return;
-  }
-  if (t.id === 'btnLoad') {
-    const text = $('#draft').value;
-    if (!text.trim()) { $('#loadMsg').innerHTML = '<div class="notice warn">下書きが空です。貼り付けてから押してください。</div>'; return; }
-    if (v.loaded && !memoIsEmpty(v) && v.draftText !== text && !confirm('読み込み直すと、②のメモ（専用システムの項目）が下書きの内容に戻ります。よろしいですか？')) return;
-    const n = loadDraft(v, text);
-    if (!n) { v.draftText = text; $('#loadMsg').innerHTML = '<div class="notice warn">「項目名：値」の行が見つかりませんでした。専用システムの下書きをまるごと貼り付けてください。必要な項目は②で選べます。</div>'; renderMemo(); renderChecks(); return; }
-    renderAll(); changed(); return;
-  }
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'btnAdd') { cur = newVisit(); visits.push(cur); renderAll(); return; }
+  if (t.id === 'btnDel') { if (!confirm(`${cur.id}人目の内容を消します。よろしいですか？`)) return; visits.splice(visits.indexOf(cur), 1); cur = visits[0]; renderAll(); return; }
+  if (t.dataset.visit) { cur = visits.find(v => v.id === +t.dataset.visit); renderAll(); return; }
   if (t.dataset.demo) {
+    if ((cur.draft.trim() || cur.memo.trim()) && !cur.demo && !confirm('この人の入力を、デモの内容で置き換えます。よろしいですか？')) return;
     const d = DEMOS[t.dataset.demo];
-    if (!memoIsEmpty(v) && !confirm('この人の入力を、デモの内容で置き換えます。よろしいですか？')) return;
-    loadDraft(v, demoMail(d.mail));
-    for (const [k, val] of Object.entries(d.memo)) v.memo[k] = [...val];
-    v.obs = {...d.obs}; v.move = d.move; v.after = [...d.after]; v.home = [...d.home]; v.extra = '';
-    if (/^\d+人目$/.test(v.name)) v.name = d.name;
-    renderAll(); return;
+    Object.assign(cur, {draft: demoMail(d.draft), memo: d.memo, reply:'', unconf:{}, demo: t.dataset.demo, made:false, checked:false});
+    renderAll(); buildPrompt(false); return;
   }
-  if (t.id === 'btnGen') { generate(); return; }
+  if (t.id === 'btnPrompt') { buildPrompt(true); return; }
+  if (t.id === 'btnGemini') { window.open('https://gemini.google.com/app', '_blank', 'noopener'); return; }
+  if (t.dataset.sample) { cur.reply = DEMOS[cur.demo][t.dataset.sample]; $('#reply').value = cur.reply; runCheck(); return; }
+  if (t.id === 'btnCheck') { runCheck(); return; }
   if (t.dataset.copy) { copyOut(t.dataset.copy); return; }
-  if (t.dataset.g) {
-    const [g, key] = t.dataset.g.split(':'), val = t.dataset.v;
-    if (g === 'sys') {
-      const f = FIELD[key], arr = v.memo[key];
-      if (f.multi) v.memo[key] = arr.includes(val) ? arr.filter(x => x !== val) : f.opts.filter(o => o === val || arr.includes(o));
-      else v.memo[key] = arr.includes(val) ? [] : [val];
-      if (!conflictOf(v, key)) delete v.res[key];
-    } else if (g === 'obs') v.obs[key] = v.obs[key] === val ? '' : val;
-    else if (g === 'move') v.move = v.move === val ? '' : val;
-    else if (g === 'after') { const k = AFTER.find(a => a.t === val).k; v.after = v.after.includes(k) ? v.after.filter(x => x !== k) : [...v.after, k]; }
-    else if (g === 'home') { const k = HOME.find(a => a.t === val).k; v.home = v.home.includes(k) ? v.home.filter(x => x !== k) : [...v.home, k]; }
-    const y = window.scrollY; renderMemo(); renderChecks(); window.scrollTo(0, y);
-    changed(); return;
-  }
-  if (t.dataset.byset) { resOf(v, t.dataset.byset).by = t.dataset.v; document.querySelector(`[data-by="${t.dataset.byset}"]`).value = t.dataset.v; updateConflictCard(t.dataset.byset); changed(); return; }
-  if (t.dataset.revert) { const k = t.dataset.revert; v.memo[k] = [...v.draft[k].sel]; delete v.res[k]; const y = window.scrollY; renderMemo(); renderChecks(); window.scrollTo(0, y); changed(); return; }
 });
 document.addEventListener('input', e => {
-  const t = e.target, v = cur;
-  if (t.id === 'draft') { v.draftText = t.value; if (v.loaded) $('#loadMsg').innerHTML = '<div class="notice warn">下書きが変わりました。もう一度［下書きを読み込む］を押してください。</div>'; v.loaded = false; changed(); return; }
-  if (t.id === 'vname') { v.name = t.value || `${v.id}人目`; renderVisits(); $('#vname').focus(); return; }
-  if (t.id === 'sit') { v.memo.situation = t.value; changed(); return; }
-  if (t.id === 'extra') { v.extra = t.value; changed(); return; }
-  if (t.dataset.by) { resOf(v, t.dataset.by).by = t.value; updateConflictCard(t.dataset.by); changed(); return; }
+  const t = e.target;
+  if (t.id === 'draft') { cur.draft = t.value; stale(); }
+  else if (t.id === 'memo') { cur.memo = t.value; stale(); }
+  else if (t.id === 'reply') { cur.reply = t.value; }
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'sit') { renderChecks(); return; }
-  if (t.dataset.unconf) { resOf(cur, t.dataset.unconf).unconf = t.checked; updateConflictCard(t.dataset.unconf); changed(); }
+  if (t.dataset.unconf) { cur.unconf[t.dataset.unconf] = t.checked; buildPrompt(false); if (cur.checked) runCheck(); }
 });
-['outPar','outMail','outRec'].forEach(id => document.getElementById(id).addEventListener('input', e => {
-  if (cur.out) cur.out[{outPar:'par', outMail:'mail', outRec:'rec'}[id]] = e.target.value;
-}));
 window.addEventListener('beforeunload', e => {
-  if (visits.some(v => v.draftText.trim() || !memoIsEmpty(v))) { e.preventDefault(); e.returnValue = ''; }
+  if (visits.some(v => v.draft.trim() || v.memo.trim())) { e.preventDefault(); e.returnValue = ''; }
 });
 renderAll();
 </script>
