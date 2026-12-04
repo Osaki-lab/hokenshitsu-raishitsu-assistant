@@ -5,7 +5,7 @@
 Gemini の返事をチェックして、保護者向けメールを仕上げるブラウザ上のデモです。
 このページ自体は外部への送信・保存をしません。データはすべて架空です。
 
-- 公開URL：なし（パソコン上で開いて使う）
+- 公開URL：https://hokenshitsu-raishitsu-assistant.vercel.app （Vercel。公開は `.git` を含まないコピーから。v1・v2 は /v1/ /v2/）
 - 使っている道具：HTML・CSS・JavaScript（ファイル1つ `index.html`）、教育版 Gemini（文章づくり）
 - 仕様書：`仕様書_v3.md`（前の版は `v1/` `v2/` フォルダ）
 - 最終更新日：2026-11-14
