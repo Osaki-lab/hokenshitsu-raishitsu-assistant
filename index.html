@@ -15,7 +15,7 @@ h1 small{display:block;font-size:13px;color:var(--sub);font-weight:normal;margin
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 h2{font-size:17px;margin:0 0 6px}
 .hint{font-size:13px;color:var(--sub);margin:0 0 8px}
-textarea{width:100%;min-height:130px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:130px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
 button{font:inherit;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
 button:hover{background:var(--accentbg)}
 button.primary{background:var(--accent);color:#fff;font-weight:bold}
@@ -101,6 +101,7 @@ button.danger{border-color:var(--warn);color:var(--warn)}
 <section id="mailArea" class="hidden">
   <h2><span class="step">5</span>保護者向けメール</h2>
   <p class="hint">下書きの区切り線の下に、Gemini の文章を入れました。区切り線の間も、メモに合わせて直しています。送る前に必ず読み直してください。</p>
+  <div id="mailStale"></div>
   <div id="fixList"></div>
   <textarea id="mail" style="min-height:320px"></textarea>
   <div class="btns">
@@ -170,7 +171,7 @@ const DEMOS = {
 
 /* ---------- 来室ごとの状態 ---------- */
 let seq = 0;
-const newVisit = () => ({id: ++seq, draft:'', memo:'', reply:'', unconf:{}, demo:null, made:false, checked:false});
+const newVisit = () => ({id: ++seq, draft:'', memo:'', reply:'', unconf:{}, demo:null, made:false, checked:false, mail:'', mailGen:'', mailKey:'', fixHtml:''});
 const visits = [newVisit()];
 let cur = visits[0];
 
@@ -303,7 +304,8 @@ function checkReply(v, A, reply){
     if (pm === 'pos' && pr === 'neg') W.push({t:'warn', s:`メモでは「${w}」があるのに、返事では「${w}がない」となっています。`});
   }
   // 氏名など
-  if (/さん|くん|ちゃん/.test(r)) W.push({t:'warn', s:'「〜さん」などの呼び方が入っています。氏名が書かれていないか確認してください。'});
+  // 「たくさん」「皆さん」などは氏名の呼び方ではないので除いて調べる
+  if (/さん|くん|ちゃん/.test(r.replace(/たくさん|みなさん|皆さん|お子さん|お母さん|お父さん/g, ' '))) W.push({t:'warn', s:'「〜さん」などの呼び方が入っています。氏名が書かれていないか確認してください。'});
   if (/^#|^\*|^・|^-/m.test(r)) W.push({t:'info', s:'見出しや記号が入っています。メールに合わない場合は消してください。'});
   return uniq(W.map(w => JSON.stringify(w))).map(s => JSON.parse(s));
 }
@@ -346,7 +348,7 @@ function renderAll(){
   $('#draft').value = cur.draft; $('#memo').value = cur.memo; $('#reply').value = cur.reply;
   document.querySelectorAll('.demoOnly').forEach(e => e.classList.toggle('hidden', !cur.demo));
   if (cur.made) buildPrompt(false); else { $('#checkArea').innerHTML = ''; ['#promptArea','#replyArea','#mailArea'].forEach(s => $(s).classList.add('hidden')); }
-  if (cur.checked) runCheck(); else { $('#replyCheck').innerHTML = ''; $('#mailArea').classList.add('hidden'); }
+  if (cur.checked) runCheck(false); else { $('#replyCheck').innerHTML = ''; $('#mailArea').classList.add('hidden'); }
 }
 function buildPrompt(scroll){
   const v = cur;
@@ -370,21 +372,39 @@ function buildPrompt(scroll){
   $('#promptArea').classList.remove('hidden'); $('#replyArea').classList.remove('hidden');
   if (scroll) $('#promptArea').scrollIntoView({behavior:'smooth', block:'start'});
 }
-function runCheck(){
+const mailKey = v => JSON.stringify([v.draft, v.memo, v.reply, Object.keys(v.unconf).filter(k => v.unconf[k]).sort()]);
+// rebuild が false のときは、⑤は作り直さずに保存してある内容を出す
+function runCheck(rebuild = true){
   const v = cur, A = analyze(v);
   const W = checkReply(v, A, v.reply);
   const box = $('#replyCheck');
-  if (!v.reply.trim()) { box.innerHTML = '<div class="notice warn">返事が空です。Gemini の文章を貼ってください。</div>'; $('#mailArea').classList.add('hidden'); return; }
-  box.innerHTML = W.length
-    ? W.map(w => `<div class="notice ${w.t}">${w.t === 'warn' ? '⚠ ' : ''}${esc(w.s)}</div>`).join('') + '<p class="hint">気になるところは、上の返事の欄を直してから、もう一度［チェックする］を押してください。</p>'
-    : '<div class="notice ok">✓ 左右の入れ替わり・打ち消しの逆転・手当の書き足し・未確認の値は見つかりませんでした。最後は目で確かめてください。</div>';
-  const M = makeMail(v, A, v.reply);
-  $('#mail').value = typeof M === 'string' ? M : M.text;
-  const fixes = typeof M === 'string' ? [] : M.fixes;
-  $('#fixList').innerHTML = fixes.length ? `<div class="notice info"><b>区切り線の間で直したところ</b>（専用システムの記録も直してください）<br>${fixes.map(esc).join('<br>')}</div>` : '';
-  if (typeof M === 'string') $('#fixList').innerHTML += '<div class="notice warn">下書きに区切り線が見つからないため、Gemini の文章だけを表示しています。</div>';
+  if (!v.reply.trim()) {
+    box.innerHTML = '<div class="notice warn">返事が空です。Gemini の文章を貼ってください。</div>';
+    if (rebuild || !v.checked) { $('#mailArea').classList.add('hidden'); return; }
+  } else {
+    box.innerHTML = W.length
+      ? W.map(w => `<div class="notice ${w.t}">${w.t === 'warn' ? '⚠ ' : ''}${esc(w.s)}</div>`).join('') + '<p class="hint">気になるところは、上の返事の欄を直してから、もう一度［チェックする］を押してください。</p>'
+      : '<div class="notice ok">✓ 左右の入れ替わり・打ち消しの逆転・手当の書き足し・未確認の値は見つかりませんでした。最後は目で確かめてください。</div>';
+  }
+  if (rebuild) {
+    const M = makeMail(v, A, v.reply);
+    const text = typeof M === 'string' ? M : M.text;
+    const fixes = typeof M === 'string' ? [] : M.fixes;
+    // もとになる文章が前と同じなら、⑤を手で直した内容を残す
+    if (text !== v.mailGen) { v.mail = v.mailGen = text; }
+    v.mailKey = mailKey(v);
+    v.fixHtml = fixes.length ? `<div class="notice info"><b>区切り線の間で直したところ</b>（専用システムの記録も直してください）<br>${fixes.map(esc).join('<br>')}</div>` : '';
+    if (typeof M === 'string') v.fixHtml += '<div class="notice warn">下書きに区切り線が見つからないため、Gemini の文章だけを表示しています。</div>';
+  }
+  $('#mail').value = v.mail;
+  $('#fixList').innerHTML = v.fixHtml;
   v.checked = true;
   $('#mailArea').classList.remove('hidden');
+  mailStale();
+}
+function mailStale(){
+  $('#mailStale').innerHTML = cur.checked && mailKey(cur) !== cur.mailKey
+    ? '<div class="notice warn">⑤は作り直しが必要です。［チェックする］をもう一度押してください（⑤を手で直した内容は、作り直すと置き換わります）。</div>' : '';
 }
 function stale(){
   if (cur.made) { $('#staleMsg').innerHTML = '<div class="notice warn">下書きかメモが変わりました。［Gemini に頼む文を作る］をもう一度押してください。</div>'; $('#promptBox').classList.add('stale'); }
@@ -411,7 +431,7 @@ document.addEventListener('click', e => {
   if (t.dataset.demo) {
     if ((cur.draft.trim() || cur.memo.trim()) && !cur.demo && !confirm('この人の入力を、デモの内容で置き換えます。よろしいですか？')) return;
     const d = DEMOS[t.dataset.demo];
-    Object.assign(cur, {draft: demoMail(d.draft), memo: d.memo, reply:'', unconf:{}, demo: t.dataset.demo, made:false, checked:false});
+    Object.assign(cur, {draft: demoMail(d.draft), memo: d.memo, reply:'', unconf:{}, demo: t.dataset.demo, made:false, checked:false, mail:'', mailGen:'', mailKey:'', fixHtml:''});
     renderAll(); buildPrompt(false); return;
   }
   if (t.id === 'btnPrompt') { buildPrompt(true); return; }
@@ -422,13 +442,14 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'draft') { cur.draft = t.value; stale(); }
-  else if (t.id === 'memo') { cur.memo = t.value; stale(); }
-  else if (t.id === 'reply') { cur.reply = t.value; }
+  if (t.id === 'draft') { cur.draft = t.value; stale(); mailStale(); }
+  else if (t.id === 'memo') { cur.memo = t.value; stale(); mailStale(); }
+  else if (t.id === 'reply') { cur.reply = t.value; mailStale(); }
+  else if (t.id === 'mail') { cur.mail = t.value; }
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.unconf) { cur.unconf[t.dataset.unconf] = t.checked; buildPrompt(false); if (cur.checked) runCheck(); }
+  if (t.dataset.unconf) { cur.unconf[t.dataset.unconf] = t.checked; buildPrompt(false); if (cur.checked) runCheck(cur.mail === cur.mailGen); }
 });
 window.addEventListener('beforeunload', e => {
   if (visits.some(v => v.draft.trim() || v.memo.trim())) { e.preventDefault(); e.returnValue = ''; }
