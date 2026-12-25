@@ -197,7 +197,7 @@ function sidesIn(text){
   return s;
 }
 function memoSides(memo){
-  const re = new RegExp('(右|左|両)' + PARTS_RE, 'g');
+  const re = new RegExp('(右|左|両)(?:側|方)?の?\\s*' + PARTS_RE, 'g');
   return uniq([...String(memo).normalize('NFKC').matchAll(re)].map(m => m[1] === '両' ? '両方' : m[1]));
 }
 function memoPlace(memo){
